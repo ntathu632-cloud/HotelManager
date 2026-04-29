@@ -1,0 +1,282 @@
+<div class="service-container">
+  <!-- HEADER STATS -->
+  <div class="header-section">
+    <h1>Quản Lý Dịch Vụ</h1>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">📋</div>
+        <div class="stat-content">
+          <h3>Tổng Dịch Vụ</h3>
+          <p class="stat-value">{{totalServices}}</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <div class="stat-content">
+          <h3>Đang Hoạt Động</h3>
+          <p class="stat-value">{{activeServices}}</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📞</div>
+        <div class="stat-content">
+          <h3>Tổng Đặt Hôm Nay</h3>
+          <p class="stat-value">{{totalBookings}}</p>
+        </div>
+      </div>
+      <div class="stat-card danger">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-content">
+          <h3>Chờ Xử Lý</h3>
+          <p class="stat-value">{{pendingBookings}}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB NAVIGATION -->
+  <div class="tab-navigation">
+    <button class="tab-btn active" (click)="filterStatus = 'all'">
+      📋 Quản Lý Dịch Vụ
+    </button>
+    <button class="tab-btn" (click)="filterStatus = 'all'">
+      📞 Lịch Đặt Dịch Vụ
+    </button>
+  </div>
+
+  <!-- SERVICES MANAGEMENT SECTION -->
+  <div class="management-section">
+    <div class="section-header">
+      <h2>Danh Sách Dịch Vụ</h2>
+      <button class="btn-primary" (click)="openAddServiceModal()">+ Thêm Dịch Vụ Mới</button>
+    </div>
+
+    <!-- SEARCH & FILTER -->
+    <div class="search-filter-bar">
+      <div class="search-box">
+        <input type="text" [(ngModel)]="searchQuery" placeholder="🔍 Tìm kiếm dịch vụ...">
+      </div>
+      <div class="filter-group">
+        <select [(ngModel)]="filterCategory" class="filter-select">
+          <option value="all">📂 Tất Cả Loại</option>
+          <option value="food">🍽️ Thức Ăn</option>
+          <option value="laundry">👔 Giặt Ủi</option>
+          <option value="spa">💆 Spa & Wellness</option>
+          <option value="cleaning">🧹 Vệ Sinh</option>
+          <option value="transport">🚗 Vận Chuyển</option>
+          <option value="misc">📌 Khác</option>
+        </select>
+        <select [(ngModel)]="filterStatus" class="filter-select">
+          <option value="all">📊 Tất Cả Trạng Thái</option>
+          <option value="active">✅ Hoạt Động</option>
+          <option value="inactive">❌ Vô Hiệu</option>
+          <option value="maintenance">🔧 Bảo Trì</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- SERVICES TABLE -->
+    <div class="services-table-wrapper">
+      <table class="services-table">
+        <thead>
+          <tr>
+            <th>Dịch Vụ</th>
+            <th>Loại</th>
+            <th>Giá (VND)</th>
+            <th>Thời Gian (phút)</th>
+            <th>Trạng Thái</th>
+            <th>Hành Động</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let service of filteredServices" [class.status-inactive]="service.status === 'inactive'">
+            <td class="service-name">
+              <span class="service-emoji">{{service.image}}</span>
+              {{service.name}}
+            </td>
+            <td><span class="badge-category">{{getCategoryLabel(service.category)}}</span></td>
+            <td class="price">{{service.price | number:'0,0'}}</td>
+            <td>{{service.duration}}</td>
+            <td>
+              <span [class]="'badge-status status-' + service.status">
+                {{getStatusLabel(service.status)}}
+              </span>
+            </td>
+            <td class="actions">
+              <button class="btn-icon edit" (click)="openEditServiceModal(service)" title="Sửa">✏️</button>
+              <button class="btn-icon book" (click)="openBookingModal(service)" title="Đặt">📞</button>
+              <button class="btn-icon delete" (click)="deleteService(service.id)" title="Xóa">🗑️</button>
+            </td>
+          </tr>
+          <tr *ngIf="filteredServices.length === 0">
+            <td colspan="6" class="empty-state">Không tìm thấy dịch vụ nào</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- BOOKINGS SECTION -->
+  <div class="bookings-section">
+    <div class="section-header">
+      <h2>Lịch Đặt Dịch Vụ Hôm Nay</h2>
+    </div>
+
+    <div class="bookings-grid">
+      <div *ngFor="let booking of filteredBookings" class="booking-card" [class]="'status-' + booking.requestStatus">
+        <div class="booking-header">
+          <span class="booking-icon">{{booking.image}}</span>
+          <span class="booking-name">{{booking.name}}</span>
+          <span [class]="'badge-request status-' + booking.requestStatus">
+            {{getRequestStatusLabel(booking.requestStatus)}}
+          </span>
+        </div>
+
+        <div class="booking-details">
+          <div class="detail-item">
+            <span class="label">Phòng:</span>
+            <span class="value">{{booking.roomNumber}}</span>
+          </div>
+          <div class="detail-item">
+            <span class="label">Thời gian:</span>
+            <span class="value">{{booking.bookingTime}}</span>
+          </div>
+          <div class="detail-item">
+            <span class="label">Giá:</span>
+            <span class="value price">{{booking.price | number:'0,0'}} VND</span>
+          </div>
+        </div>
+
+        <div class="booking-actions">
+          <select [value]="booking.requestStatus" (change)="updateBookingStatus(booking.id, $event.target.value)" 
+                  class="status-select">
+            <option value="pending">⏳ Chờ Xử Lý</option>
+            <option value="confirmed">✅ Xác Nhận</option>
+            <option value="completed">🏁 Hoàn Thành</option>
+            <option value="cancelled">❌ Hủy</option>
+          </select>
+          <button class="btn-cancel" (click)="cancelBooking(booking.id)">Hủy Đặt</button>
+        </div>
+      </div>
+
+      <div *ngIf="filteredBookings.length === 0" class="empty-state-large">
+        <div class="empty-icon">📭</div>
+        <p>Không có lịch đặt dịch vụ nào hôm nay</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADD/EDIT SERVICE -->
+<div class="modal-overlay" *ngIf="isModalOpen" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <button class="close-btn" (click)="closeModal()">✕</button>
+
+    <h2>{{modalType === 'add' ? 'Thêm Dịch Vụ Mới' : 'Chỉnh Sửa Dịch Vụ'}}</h2>
+
+    <form (ngSubmit)="submitService()">
+      <div class="form-group">
+        <label>Tên Dịch Vụ *</label>
+        <input type="text" [(ngModel)]="serviceForm.name" name="name" required 
+               placeholder="VD: Room Service, Spa & Massage">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Loại Dịch Vụ *</label>
+          <select [(ngModel)]="serviceForm.category" name="category" required>
+            <option value="food">🍽️ Thức Ăn</option>
+            <option value="laundry">👔 Giặt Ủi</option>
+            <option value="spa">💆 Spa & Wellness</option>
+            <option value="cleaning">🧹 Vệ Sinh</option>
+            <option value="transport">🚗 Vận Chuyển</option>
+            <option value="misc">📌 Khác</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Trạng Thái *</label>
+          <select [(ngModel)]="serviceForm.status" name="status" required>
+            <option value="active">✅ Hoạt Động</option>
+            <option value="inactive">❌ Vô Hiệu</option>
+            <option value="maintenance">🔧 Bảo Trì</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Giá (VND) *</label>
+          <input type="number" [(ngModel)]="serviceForm.price" name="price" required 
+                 min="0" placeholder="50000">
+        </div>
+
+        <div class="form-group">
+          <label>Thời Gian (phút) *</label>
+          <input type="number" [(ngModel)]="serviceForm.duration" name="duration" required 
+                 min="5" placeholder="30">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Mô Tả Dịch Vụ</label>
+        <textarea [(ngModel)]="serviceForm.description" name="description" 
+                  placeholder="Mô tả chi tiết về dịch vụ..." rows="4"></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" (click)="closeModal()">Hủy</button>
+        <button type="submit" class="btn-submit">{{modalType === 'add' ? 'Thêm' : 'Cập Nhật'}} Dịch Vụ</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: BOOK SERVICE -->
+<div class="modal-overlay" *ngIf="isBookingModalOpen" (click)="closeBookingModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <button class="close-btn" (click)="closeBookingModal()">✕</button>
+
+    <h2>Đặt Dịch Vụ</h2>
+    <p class="service-name-header">{{selectedService?.name}}</p>
+
+    <form (ngSubmit)="submitBooking()">
+      <div class="booking-info">
+        <div class="info-item">
+          <span>💰 Giá:</span>
+          <span class="price">{{selectedService?.price | number:'0,0'}} VND</span>
+        </div>
+        <div class="info-item">
+          <span>⏱️ Thời gian:</span>
+          <span>{{selectedService?.duration}} phút</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Phòng Khách *</label>
+        <input type="text" [(ngModel)]="bookingForm.roomNumber" name="roomNumber" required 
+               placeholder="VD: 301">
+      </div>
+
+      <div class="form-group">
+        <label>Thời Gian Mong Muốn *</label>
+        <input type="time" [(ngModel)]="bookingForm.bookingTime" name="bookingTime" required>
+      </div>
+
+      <div class="form-group">
+        <label>Ghi Chú Thêm</label>
+        <textarea [(ngModel)]="bookingForm.notes" name="notes" 
+                  placeholder="Yêu cầu đặc biệt, ghi chú..." rows="3"></textarea>
+      </div>
+
+      <div class="alert-info">
+        ℹ️ Dịch vụ sẽ được gửi đến phòng của khách vào thời gian yêu cầu.
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" (click)="closeBookingModal()">Hủy</button>
+        <button type="submit" class="btn-submit">Xác Nhận Đặt Dịch Vụ</button>
+      </div>
+    </form>
+  </div>
+</div>

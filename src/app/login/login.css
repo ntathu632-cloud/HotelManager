@@ -1,0 +1,192 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Montserrat:wght@300;400;500;600&display=swap');
+
+:host {
+  display: block;
+  height: 100vh;
+  overflow: hidden;
+  font-family: 'Montserrat', sans-serif;
+}
+
+.BaoQuanhTrang {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+/* --- PHẦN BÊN TRÁI: VISUAL --- */
+.PhanHinhAnh {
+  flex: 1.2;
+  height: 100vh;
+  background-size: cover;
+  background-position: center;
+  position: relative;
+  background-image: linear-gradient(rgba(93, 74, 65, 0.25), rgba(93, 74, 65, 0.25)), 
+                    url('https://i.pinimg.com/1200x/81/24/86/812486d729077f6f7c565e9c50528402.jpg'); 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.KhungThuongHieu {
+  text-align: center;
+  color: #FFFFFF;
+  padding: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(4px);
+  background: rgba(93, 74, 65, 0.1);
+  animation: HienDan 1.2s ease-out;
+}
+
+.TenThuongHieu {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 52px;
+  font-style: italic;
+  font-weight: 400;
+  margin: 0;
+  letter-spacing: 2px;
+}
+
+.DuongKeNgang {
+  width: 50px;
+  height: 1px;
+  background-color: #DBCFBC;
+  margin: 20px auto;
+}
+
+.KhauHieu {
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 5px;
+  font-weight: 300;
+}
+
+/* --- PHẦN BÊN PHẢI: FORM --- */
+.PhanNhapLieu {
+  flex: 1;
+  height: 100vh;
+  background-color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-left: 1px solid #DBCFBC; 
+}
+
+.TheDangNhap {
+  width: 100%;
+  max-width: 400px; 
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  margin-top: -10vh; 
+}
+
+.DauTrangNhap {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.TieuDe {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 42px;
+  color: #5D4A41;
+  font-weight: 500;
+  margin-bottom: 15px;
+}
+
+.TieuDePhu {
+  font-size: 13px;
+  color: #A6978A;
+  margin: 0;
+}
+
+.NhomNhapLieu {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 20px;
+}
+
+label {
+  font-size: 11px;
+  color: #8C7B70;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  margin-left: 4px;
+}
+
+input {
+  background: white !important;
+  border: 1px solid #DBCFBC !important;
+  border-radius: 12px;
+  padding: 16px 20px;
+  font-size: 15px;
+  color: #5D4A41;
+  font-family: 'Montserrat', sans-serif;
+  transition: all 0.3s ease;
+}
+
+input:focus {
+  outline: none;
+  border-color: #5D4A41 !important;
+  background-color: #FFFFFF !important;
+  box-shadow: 0 0 0 4px rgba(93, 74, 65, 0.04);
+}
+
+input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px white inset !important;
+  -webkit-text-fill-color: #5D4A41 !important;
+}
+
+.NutDangNhap {
+  width: 100%;
+  padding: 18px;
+  margin-top: 15px;
+  background-color: #5D4A41;
+  color: #F5F2ED;
+  border: none;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.NutDangNhap:hover {
+  background-color: #4A3B34;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(93, 74, 65, 0.2);
+}
+
+.ChanTrangDangNhap {
+  margin-top: 30px;
+  text-align: center;
+  font-size: 14px;
+  color: #8C7B70;
+}
+
+.LienKetDangKy {
+  color: #5D4A41;
+  font-weight: 600;
+  text-decoration: none;
+  margin-left: 6px;
+  transition: color 0.3s;
+}
+
+.LienKetDangKy:hover {
+  color: #8C7B70;
+  text-decoration: underline;
+}
+
+@keyframes HienDan {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 900px) {
+  .PhanHinhAnh { display: none; }
+  .PhanNhapLieu { background-color: #F5F2ED; }
+}

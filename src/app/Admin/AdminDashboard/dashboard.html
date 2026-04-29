@@ -1,0 +1,63 @@
+<div class="container-thong-ke">
+  <div class="hang-chi-so">
+    <div class="the-chi-so">
+      <div class="bieu-tuong xanh"><i class="fa-solid fa-users"></i></div>
+      <div class="noi-dung">
+        <p>Tổng khách hàng</p>
+        <h3>{{ tongKhachHang | number }}</h3>
+      </div>
+    </div>
+    <div class="the-chi-so">
+      <div class="bieu-tuong tim"><i class="fa-solid fa-box"></i></div>
+      <div class="noi-dung">
+        <p>Đơn đặt phòng</p>
+        <h3>{{ tongDonDatPhong | number }}</h3>
+      </div>
+    </div>
+    <div class="the-chi-so">
+      <div class="bieu-tuong vang"><i class="fa-solid fa-coins"></i></div>
+      <div class="noi-dung">
+        <p>Doanh thu tháng</p>
+        <h3>{{ doanhThuThang | number }}đ</h3>
+      </div>
+    </div>
+    <div class="the-chi-so">
+      <div class="bieu-tuong do"><i class="fa-solid fa-bed"></i></div>
+      <div class="noi-dung">
+        <p>Phòng đang ở</p>
+        <h3>{{ phongDangThue }}</h3>
+      </div>
+    </div>
+  </div>
+
+  <div class="khung-bieu-do">
+    <h4>Tình trạng phòng hiện tại</h4>
+    <div class="canvas-wrapper"><canvas #statusChart></canvas></div>
+  </div>
+
+  <div class="luoi-bieu-do-rong">
+    <div class="khung-bieu-do">
+      <h4>Lượt khách check-in tuần này</h4>
+      <div class="canvas-wrapper"><canvas #checkinChart></canvas></div>
+    </div>
+    <div class="khung-bieu-do">
+      <h4>Doanh thu 7 ngày gần nhất</h4>
+      <div class="canvas-wrapper"><canvas #revenueChart></canvas></div>
+    </div>
+  </div>
+
+  <div class="luoi-bieu-do">
+    <div class="khung-bieu-do">
+      <h4>Dịch vụ phổ biến</h4>
+      <div class="canvas-wrapper"><canvas #serviceChart></canvas></div>
+    </div>
+    <div class="khung-bieu-do">
+      <h4>Doanh thu theo loại phòng</h4>
+      <div class="canvas-wrapper"><canvas #roomTypeChart></canvas></div>
+    </div>
+    <div class="khung-bieu-do">
+      <h4>Mức độ hài lòng (⭐)</h4>
+      <div class="canvas-wrapper"><canvas #ratingChart></canvas></div>
+    </div>
+  </div>
+</div>

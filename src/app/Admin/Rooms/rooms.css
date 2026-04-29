@@ -1,0 +1,141 @@
+/* Container chính */
+.RoomListContainer {
+  padding: 20px;
+  background-color: #fdfaf7; /* Màu nền hơi kem nhẹ đúng chất Wabi-sabi */
+  border-radius: 12px;
+}
+
+/* Thống kê số lượng */
+.thong-ke-container {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 30px;
+  padding: 0 20px;
+}
+
+.the-thong-ke {
+  flex: 1;
+  padding: 20px;
+  border-radius: 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+  transition: transform 0.3s ease;
+  background: white;
+}
+
+.the-thong-ke:hover {
+  transform: translateY(-5px);
+}
+
+.the-thong-ke .so-luong {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #8d6e63; /* Màu nâu Cinnamon chủ đạo */
+}
+
+.the-thong-ke .nhan {
+  color: #a1887f;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* Border màu cho từng loại thống kê */
+.available { border-bottom: 5px solid #a5d6a7; } /* Xanh lá nhạt */
+.occupied { border-bottom: 5px solid #ef9a9a; }  /* Đỏ nhạt */
+.cleaning { border-bottom: 5px solid #fff59d; }  /* Vàng nhạt */
+
+/* Header & Nút Thêm */
+.header-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.header-section h2 {
+  color: #5d4037;
+  font-weight: 600;
+}
+
+.btnAdd {
+  background-color: #8d6e63;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background 0.3s;
+}
+
+.btnAdd:hover {
+  background-color: #6d4c41;
+}
+
+/* Table Design */
+.modernTable {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 0 20px rgba(0,0,0,0.03);
+}
+
+.modernTable th {
+  background-color: #efebe9;
+  color: #5d4037;
+  padding: 15px;
+  text-align: left;
+  font-weight: 600;
+}
+
+.modernTable td {
+  padding: 15px;
+  border-bottom: 1px solid #f3e5f5;
+  color: #4e342e;
+}
+
+.modernTable tr:hover {
+  background-color: #fafafa;
+}
+
+/* Badge Trạng thái */
+.badge {
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.badge.available { background: #e8f5e9; color: #2e7d32; }
+.badge.occupied { background: #ffebee; color: #c62828; }
+.badge.cleaning { background: #fffde7; color: #f9a825; }
+.badge.booked { 
+  background: #e3f2fd; /* Màu xanh dương nhạt cực dịu mắt */
+  color: #1976d2;      /* Chữ xanh đậm hơn để dễ đọc */
+}
+
+.badge:hover {
+  transform: translateY(-1px);
+}
+
+/* Nút Sửa/Xóa */
+.btnEdit, .btnDelete {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 1.1rem;
+  margin-right: 10px;
+  transition: opacity 0.2s;
+}
+
+.btnEdit { color: #8d6e63; }
+.btnDelete { color: #e57373; }
+
+.btnEdit:hover, .btnDelete:hover {
+  opacity: 0.7;
+}

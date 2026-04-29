@@ -1,0 +1,86 @@
+.status-container {
+  padding: 30px;
+  background: #fdfaf7;
+  border-radius: 15px;
+}
+
+.header h2 { color: #5d4037; margin-bottom: 5px; }
+.header p { color: #8d6e63; font-size: 0.9rem; margin-bottom: 25px; }
+
+.status-table {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+}
+
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; padding: 15px; color: #a1887f; border-bottom: 2px solid #f5f5f5; }
+td { padding: 15px; border-bottom: 1px solid #f9f9f9; }
+
+/* Dropdown chọn trạng thái */
+.status-select {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #efebe9;
+  color: #5d4037;
+  outline: none;
+  background: #fdfaf7;
+}
+
+.btn-update {
+  background: #8d6e63;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn-update:hover { background: #6d4c41; transform: translateY(-2px); }
+
+/* Badge trạng thái (Tận dụng lại CSS cũ của bà) */
+.badge {
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.available { background: #e8f5e9; color: #2e7d32; }
+.occupied { background: #ffebee; color: #c62828; }
+.cleaning { background: #fffde7; color: #f9a825; }
+.booked { background: #e3f2fd; color: #1976d2; }
+
+.filter-section {
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.filter-section span {
+  font-weight: 600;
+  color: #5d4037;
+  margin-right: 10px;
+}
+
+.filter-section button {
+  padding: 8px 15px;
+  border-radius: 20px;
+  border: 1px solid #8d6e63;
+  background: white;
+  color: #8d6e63;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.filter-section button:hover {
+  background: #efebe9;
+}
+
+.filter-section button.active {
+  background: #8d6e63;
+  color: white;
+  box-shadow: 0 4px 10px rgba(141, 110, 99, 0.3);
+}

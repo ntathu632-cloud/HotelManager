@@ -1,0 +1,65 @@
+<div class="thong-ke-container">
+  <div class="the-thong-ke available">
+    <span class="so-luong">{{ rooms.length }}</span>
+    <span class="nhan">Tổng số phòng</span>
+  </div>
+  <div class="the-thong-ke occupied">
+    <span class="so-luong">{{ getCount('Occupied') }}</span>
+    <span class="nhan">Đang ở</span>
+  </div>
+  <div class="the-thong-ke cleaning">
+    <span class="so-luong">{{ getCount('Cleaning') }}</span>
+    <span class="nhan">Đang dọn</span>
+  </div>
+  <div class="the-thong-ke booked">
+  <span class="so-luong">{{ getCount('Booked') }}</span>
+  <span class="nhan">Đã đặt</span>
+</div>
+</div>
+
+<div class="RoomListContainer">
+  <div class="header-section">
+    <h2>Danh Sách Phòng</h2>
+    <button class="btnAdd" (click)="moModalThem()">+ Thêm phòng mới</button>
+  </div>
+
+  <table class="modernTable">
+    <thead>
+      <tr>
+        <th>Mã</th>
+        <th>Số phòng</th>
+        <th>Loại</th>
+        <th>Trạng thái</th>
+        <th>Giá Giờ (đ)</th>
+        <th>Giá Đêm (đ)</th>
+        <th>Thao tác</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (room of rooms; track room.roomID) {
+        <tr>
+          <td>{{ room.roomID }}</td>
+          <td><strong>{{ room.roomNumber }}</strong></td>
+          <td>{{ room.roomType?.typeName }}</td>
+          <td>
+            <span [class]="'badge ' + room.roomStatus.toLowerCase()">
+              {{ room.roomStatus }}
+            </span>
+          </td>
+          <td class="price-text">{{ room.roomType?.pricePerHour | number }}đ</td>
+          <td class="price-text">{{ room.roomType?.pricePerNight | number }}đ</td>
+          <td>
+            <button class="btnEdit" (click)="suaPhong(room)">
+              <i class="fas fa-edit"></i>
+            </button>
+            <button class="btnDelete" (click)="xoaPhong(room.roomID)">
+              <i class="fas fa-trash"></i>
+            </button>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="6">Đang tải dữ liệu...</td></tr>
+      }
+    </tbody>
+  </table>
+</div>

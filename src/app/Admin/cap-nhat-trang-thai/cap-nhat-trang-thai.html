@@ -1,0 +1,50 @@
+<div class="status-container">
+  <div class="header">
+    <h2>Cập Nhật Trạng Thái Phòng</h2>
+    <p>Thay đổi trạng thái phòng nhanh chóng theo thời gian thực</p>
+  </div>
+  <div class="filter-section">
+    <span>Bộ lọc nhanh:</span>
+    <button [class.active]="selectedFilter === 'All'" (click)="selectedFilter = 'All'">Tất cả</button>
+    <button [class.active]="selectedFilter === 'Available'" (click)="selectedFilter = 'Available'">Trống</button>
+    <button [class.active]="selectedFilter === 'Occupied'" (click)="selectedFilter = 'Occupied'">Đang ở</button>
+    <button [class.active]="selectedFilter === 'Cleaning'" (click)="selectedFilter = 'Cleaning'">Đang dọn</button>
+    <button [class.active]="selectedFilter === 'Booked'" (click)="selectedFilter = 'Booked'">Đã đặt</button>
+  </div>
+  <div class="status-table">
+    <table>
+      <thead>
+        <tr>
+          <th>Số Phòng</th>
+          <th>Trạng Thái Hiện Tại</th>
+          <th>Trạng Thái Mới</th>
+          <th>Thao Tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (room of filteredRooms; track room.roomNumber)  {
+          <tr>
+            <td class="room-no"><strong>{{ room.roomNumber }}</strong></td>
+            <td>
+              <span [class]="'badge ' + room.currentStatus.toLowerCase()">
+                {{ room.currentStatus }}
+              </span>
+            </td>
+            <td>
+              <select [(ngModel)]="room.newStatus" class="status-select">
+                @for (st of statuses; track st) {
+                  <option [value]="st">{{ st }}</option>
+                }
+              </select>
+            </td>
+            <td>
+              <button class="btn-update" (click)="capNhat(room)">
+                <i class="fas fa-sync-alt"></i> Cập nhật
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

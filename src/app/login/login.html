@@ -1,0 +1,43 @@
+<div class="BaoQuanhTrang">
+  <div class="PhanHinhAnh">
+    
+  </div>
+
+  <div class="PhanNhapLieu">
+    <div class="TheDangNhap">
+      <div class="DauTrangNhap">
+        <h2 class="TieuDe">Welcome Back</h2>
+        <p class="TieuDePhu">Vui lòng đăng nhập vào tài khoản của bạn</p>
+      </div>
+
+      <form (ngSubmit)="onSubmit()">
+        <div class="NhomNhapLieu">
+          <label>Username</label>
+          <input type="text" 
+                 name="TaiKhoan" 
+                 spellcheck="false"
+                 placeholder="Tên đăng nhập của bạn"
+                 [(ngModel)]="user.username"
+                 required />
+        </div>
+
+        <div class="NhomNhapLieu">
+          <label>Password</label>
+          <input type="password" 
+                 name="MatKhau" 
+                 spellcheck="false" 
+                 placeholder="••••••••"
+                [(ngModel)]="user.password"
+                 required />
+        </div>
+
+        <button type="submit" class="NutDangNhap">Đăng nhập</button>
+
+        <div class="ChanTrangDangNhap">
+          <span>Bạn chưa có tài khoản?</span>
+          <a href="#" class="LienKetDangKy">Đăng ký ngay</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

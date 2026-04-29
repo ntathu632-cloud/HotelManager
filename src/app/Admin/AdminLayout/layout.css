@@ -1,0 +1,178 @@
+/* 1. IMPORT FONTS */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Inter:wght@400;600&family=Be+Vietnam+Pro:wght@400;500;700&display=swap');
+
+/* RESET */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:host { display: block; width: 100vw; height: 100vh; }
+
+/* LAYOUT CHÍNH: Hiện đại & Tương lai */
+.admin-wrapper {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  background-color: #F8F5F1; /* Thay thành Be cực nhẹ */
+  font-family: 'Be Vietnam Pro', sans-serif; 
+  overflow: hidden;
+}
+
+/* 2. SIDEBAR: Xanh tím đậm (69, 85, 137) */
+.sidebar {
+  width: 280px;
+  height: 100%;
+  background: #EAE3D9; /* Thay thành Be đậm Wabi-sabi */
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  border-right: 1px solid #D1C4B9; /* Thay thành Be trung tính */
+}
+
+/* Logo Area: Nổi bật với Vàng (238, 205, 142) */
+.sidebar-logo {
+  height: 80px;
+  padding: 0 25px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  border-bottom: 1px solid #D1C4B9;
+}
+
+.logo-box {
+  width: 42px;
+  height: 42px;
+  background: #5D544F; /* Thay thành Nâu đất đậm */
+  color: #FFFFFF;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.brand-name {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  color: #5D544F; /* Thay thành Nâu đất đậm */
+  font-size: 1.1rem;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.brand-tag {
+  color: #8C8279 !important; /* Thay thành Nâu nhạt */
+  font-size: 0.7rem;
+}
+
+/* 3. MENU NAVIGATION */
+.menu-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-scroll::-webkit-scrollbar { display: none; }
+
+.menu-label {
+  color: #8C8279; /* Thay thành Nâu nhạt */
+  font-size: 0.7rem;
+  font-weight: 700;
+  margin: 25px 0 10px 25px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  opacity: 0.8;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  padding: 15px 25px;
+  color: #8C8279; /* Thay thành Nâu nhạt */
+  text-decoration: none;
+  font-family: 'Inter', sans-serif; 
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: all 0.25s ease;
+}
+
+.menu-item i {
+  width: 24px;
+  margin-right: 15px;
+  color: #5D544F; /* Icon Nâu đất đậm */
+  font-size: 1.1rem;
+}
+
+.menu-item i:hover{
+  color: white;
+}
+
+/* HOVER & ACTIVE: Sắc nét & Tương phản */
+.menu-item:hover {
+  background-color: rgba(93, 84, 79, 0.08);
+  color: white;
+}
+
+.menu-item.active {
+  background-color: #5D544F; /* Nền Nâu đất đậm */
+  color: #FFFFFF; /* Chữ trắng */
+  border-left: 5px solid #A6968A; /* Thanh biên Hồng be */
+  padding-left: 20px; 
+}
+
+/* 4. LOGOUT ZONE */
+.logout-zone {
+  padding: 20px;
+  border-top: 1px solid #D1C4B9;
+}
+
+.btn-logout {
+  width: 100%;
+  padding: 12px;
+  background: transparent;
+  border: 1.5px solid #5D544F;
+  color: #5D544F;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: 0.3s;
+}
+
+.btn-logout:hover {
+  background: #5D544F;
+  color: #FFFFFF;
+}
+
+/* 5. CONTENT AREA */
+.content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: #F8F5F1;
+}
+
+.top-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 30px;
+  height: 80px;
+  background: #FFFFFF;
+  border-bottom: 1px solid #D1C4B9;
+}
+
+.breadcrumb .active-page {
+  color: #5D544F;
+  font-weight: 700;
+}
+
+.router-body {
+  flex: 1;
+  padding: 30px;
+  overflow-y: auto;
+}

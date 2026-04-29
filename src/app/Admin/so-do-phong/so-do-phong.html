@@ -1,0 +1,231 @@
+<div class="room-map-container">
+  <h2>Sơ Đồ Phòng Cinnamon</h2>
+
+  <!-- Header: Nút bấm & Bộ lọc -->
+  <div class="header-actions">
+    <button class="btn-add">+ Thêm phòng</button>
+    <button class="btn-type">Loại phòng</button>
+  </div>
+
+  <div class="filter-bar">
+    <div class="filter-item" (click)="setFilter('Trong')">
+      <span class="dot trong"></span> Trống
+    </div>
+    <div class="filter-item" (click)="setFilter('Dang-o')">
+      <span class="dot dang-o"></span> Đang ở
+    </div>
+    <div class="filter-item" (click)="setFilter('Dang-don')">
+      <span class="dot dang-don"></span> Đang dọn
+    </div>
+    <div class="filter-item" (click)="setFilter('Da-dat')">
+      <span class="dot da-dat"></span> Đã đặt
+    </div>
+    <button (click)="setFilter('All')" *ngIf="filterStatus !== 'All'">Xóa lọc</button>
+  </div>
+
+  <!-- Tabs Tầng -->
+  <div class="floor-tabs">
+    <button *ngFor="let f of [1,2,3]" 
+            [class.active]="currentFloor === f"
+            (click)="changeFloor(f)">
+      TẦNG {{f}}
+    </button>
+  </div>
+
+  <!-- Khu vực sơ đồ -->
+  <div class="map-wrapper">
+    <div class="elevator"><span>{{currentFloor}}</span><br>THANG MÁY</div>
+
+    <div class="grid-layout">
+      <!-- Lặp 8 phòng của tầng -->
+      <div *ngFor="let room of roomsInFloor" 
+           class="room-card" 
+           [class]="room.status"
+           [class.faded]="filterStatus !== 'All' && filterStatus !== room.status">
+        
+        <div class="room-info">
+          <span class="room-number">{{room.id}}</span>
+          <span class="room-price">{{room.price}}đ</span>
+        </div>
+        <div class="room-type">{{room.type}}</div>
+
+        <div class="room-icons">
+          <button (click)="openForm('customer', room)">👤</button>
+          <button (click)="openForm('swap', room)">⇄</button>
+          <button (click)="openForm('out', room)">➜</button>
+          <button (click)="openForm('edit', room)">⚙</button>
+        </div>
+      </div>
+      
+      <!-- Hành lang ở giữa (Dùng CSS Grid để chèn vào giữa hàng 1 và 2) -->
+      <div class="hallway">H À N H L A N G</div>
+    </div>
+
+    <div class="stairs">THANG BỘ</div>
+  </div>
+</div>
+
+<!-- MODAL FORM -->
+<div class="modal-overlay" *ngIf="isModalOpen" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    
+    <!-- Close Button -->
+    <button class="close-btn" (click)="closeModal()">✕</button>
+
+    <!-- Form: Customer Info (👤) -->
+    <div *ngIf="modalType === 'customer'" class="form-container">
+      <h2>Thông Tin Khách Hàng</h2>
+      <p class="room-info">Phòng: <strong>{{selectedRoom.id}}</strong> | {{selectedRoom.type}} | {{selectedRoom.price}}đ</p>
+      
+      <form (ngSubmit)="submitForm()">
+        <div class="form-group">
+          <label>Tên khách hàng *</label>
+          <input type="text" [(ngModel)]="customerForm.name" name="name" required placeholder="VD: Nguyễn Văn A">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Số điện thoại *</label>
+            <input type="tel" [(ngModel)]="customerForm.phone" name="phone" required placeholder="0984123456">
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" [(ngModel)]="customerForm.email" name="email" placeholder="email@example.com">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Check-in *</label>
+            <input type="date" [(ngModel)]="customerForm.checkIn" name="checkIn" required>
+          </div>
+          <div class="form-group">
+            <label>Check-out *</label>
+            <input type="date" [(ngModel)]="customerForm.checkOut" name="checkOut" required>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" (click)="closeModal()">Hủy</button>
+          <button type="submit" class="btn-submit">Lưu Thông Tin</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Form: Swap Room (⇄) -->
+    <div *ngIf="modalType === 'swap'" class="form-container">
+      <h2>Chuyển Phòng</h2>
+      <p class="room-info">Phòng hiện tại: <strong>{{selectedRoom.id}}</strong></p>
+      
+      <form (ngSubmit)="submitForm()">
+        <div class="form-group">
+          <label>Chọn tầng muốn chuyển *</label>
+          <select [(ngModel)]="swapForm.targetFloor" name="targetFloor" required>
+            <option value="1">Tầng 1</option>
+            <option value="2">Tầng 2</option>
+            <option value="3">Tầng 3</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Phòng đích *</label>
+          <input type="text" [(ngModel)]="swapForm.targetRoomId" name="targetRoomId" required 
+                 placeholder="VD: 101" list="available-rooms">
+          <datalist id="available-rooms">
+            <option *ngFor="let room of allRooms" 
+                    [value]="room.id" 
+                    [disabled]="room.status !== 'Trong'">
+              Phòng {{room.id}} - {{room.type}} ({{room.price}}đ)
+            </option>
+          </datalist>
+        </div>
+
+        <div class="alert-info">
+          ℹ️ Khách sẽ được chuyển sang phòng mới. Hãy chắc chắn phòng đích đã được dọn sạch.
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" (click)="closeModal()">Hủy</button>
+          <button type="submit" class="btn-submit">Chuyển Phòng</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Form: Check Out (➜) -->
+    <div *ngIf="modalType === 'out'" class="form-container">
+      <h2>Trả Phòng / Check-out</h2>
+      <p class="room-info">Phòng: <strong>{{selectedRoom.id}}</strong> | {{selectedRoom.type}} | {{selectedRoom.price}}đ</p>
+      
+      <form (ngSubmit)="submitForm()">
+        <div class="form-group">
+          <label>Tình trạng phòng *</label>
+          <select [(ngModel)]="checkOutForm.damage" name="damage" required>
+            <option value="none">Không hư hỏng</option>
+            <option value="minor">Hư hỏng nhẹ</option>
+            <option value="major">Hư hỏng nặng</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Phí phát sinh thêm (VND)</label>
+          <input type="number" [(ngModel)]="checkOutForm.extraCharges" name="extraCharges" 
+                 min="0" placeholder="0">
+        </div>
+
+        <div class="form-group">
+          <label>Ghi chú</label>
+          <textarea [(ngModel)]="checkOutForm.notes" name="notes" 
+                    placeholder="Mô tả tình trạng phòng, hư hỏng..." rows="4"></textarea>
+        </div>
+
+        <div class="alert-warning">
+          ⚠️ Vui lòng kiểm tra kỹ tình trạng phòng trước khi xác nhận trả phòng.
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" (click)="closeModal()">Hủy</button>
+          <button type="submit" class="btn-danger">Xác Nhận Trả Phòng</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Form: Edit Room (⚙️) -->
+    <div *ngIf="modalType === 'edit'" class="form-container">
+      <h2>Chỉnh Sửa Thông Tin Phòng</h2>
+      <p class="room-info">Phòng: <strong>{{selectedRoom.id}}</strong></p>
+      
+      <form (ngSubmit)="submitForm()">
+        <div class="form-group">
+          <label>Loại phòng *</label>
+          <select [(ngModel)]="editRoomForm.type" name="type" required>
+            <option value="Standard">Standard</option>
+            <option value="Deluxe">Deluxe</option>
+            <option value="Suite">Suite</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Giá phòng (VND) *</label>
+          <input type="number" [(ngModel)]="editRoomForm.price" name="price" required 
+                 min="0" placeholder="400000">
+        </div>
+
+        <div class="form-group">
+          <label>Ghi chú / Tình trạng</label>
+          <textarea [(ngModel)]="editRoomForm.notes" name="notes" 
+                    placeholder="Ghi chú về phòng, tiện nghi, vấn đề cần sửa..." rows="4"></textarea>
+        </div>
+
+        <div class="alert-info">
+          ℹ️ Những thay đổi sẽ được cập nhật ngay trong hệ thống.
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" (click)="closeModal()">Hủy</button>
+          <button type="submit" class="btn-submit">Lưu Thay Đổi</button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>

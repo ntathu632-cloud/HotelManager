@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/server",
+    "target": "ES2022",
+    "module": "ES2022"
+  },
+  "include": [
+    "src/main.server.ts",
+    "src/server.ts"
+  ]
+}

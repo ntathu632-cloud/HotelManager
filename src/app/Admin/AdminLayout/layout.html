@@ -1,0 +1,94 @@
+<div class="admin-wrapper">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-box">
+        <i class="fa-solid fa-hotel"></i>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">CINNAMON</span>
+        <span class="brand-tag">HOTEL ADMIN</span>
+      </div>
+    </div>
+
+    <nav class="menu-scroll">
+      <div class="nav-group">
+        <p class="menu-label">Tổng quan</p>
+        <a routerLink="/admin-dashboard/dashboard" routerLinkActive="active" class="menu-item">
+          <i class="fa-solid fa-chart-pie"></i> <span>Dashboard</span>
+        </a>
+      </div>
+
+      <div class="nav-group">
+        <p class="menu-label">Quản lý Phòng</p>
+        <a routerLink="/admin-dashboard/so-do-phong" routerLinkActive="active" class="menu-item">
+          <i class="fa-solid fa-layer-group"></i> <span>Sơ đồ phòng</span>
+        </a>
+        <a routerLink="/admin-dashboard/rooms" routerLinkActive="active" class="menu-item">
+          <i class="fa-solid fa-list-ul"></i> <span>Danh sách phòng</span>
+        </a>
+        <a routerLink="/admin-dashboard/cap-nhat-trang-thai" routerLinkActive="active" class="menu-item">
+          <i class="fa-solid fa-sync"></i> <span>Cập nhật trạng thái</span>
+        </a>
+      </div>
+
+      <div class="nav-group">
+        <p class="menu-label">Hệ Thống</p>
+        <a routerLink="/admin-dashboard/quan-ly-dich-vu" routerLinkActive="active" class="menu-item">
+          <i class="fa-solid fa-concierge-bell"></i> <span>Quản lý dịch vụ</span>
+        </a>
+        <a routerLink="/admin-dashboard/quan-ly-nhan-vien" routerLinkActive="active" class="menu-item">
+          <i class="fa-solid fa-users-gear"></i> <span>Quản lý nhân viên</span>
+        </a>
+        <a routerLink="/admin-dashboard/danh-sach-khach" routerLinkActive="active" class="menu-item">
+          <i class="fa-solid fa-user-group"></i> <span>Danh sách khách</span>
+        </a>
+      </div>
+
+      <div class="nav-group">
+        <p class="menu-label">Ưu đãi & Thành viên</p>
+        <a routerLink="/admin-dashboard/chuong-trinh-giam-gia" routerLinkActive="active" class="menu-item">
+          <i class="fa-solid fa-percent"></i> <span>Chương trình giảm giá</span>
+        </a>
+        <a routerLink="/admin-dashboard/hang-thanh-vien" routerLinkActive="active" class="menu-item">
+          <i class="fa-solid fa-medal"></i> <span>Hạng thành viên</span>
+        </a>
+      </div>
+    </nav>
+
+    <div class="logout-zone">
+      <button class="btn-logout" (click)="onLogout()">
+        <i class="fa-solid fa-right-from-bracket"></i> Đăng xuất
+      </button>
+    </div>
+  </aside>
+
+  <main class="content">
+    <header class="top-header">
+      <div class="breadcrumb">
+        <span class="root">Admin </span>
+        <i class="fa-solid fa-chevron-right separator"></i>
+        <span class="active-page"> {{currentPageName}}</span>
+      </div>
+
+      <div class="header-right">
+        <div class="notification-icon">
+          <i class="fa-regular fa-bell"></i>
+          <span class="badge"></span>
+        </div>
+        <div class="user-profile">
+          <div class="user-text">
+            <span class="welcome">Chào mừng,</span>
+            <span class="user-name">{{fullName}}</span>
+          </div>
+          <div class="avatar-box">
+             <i class="fa-regular fa-circle-user"></i>
+          </div>
+        </div>
+      </div>
+    </header>
+    
+    <section class="router-body">
+      <router-outlet></router-outlet>
+    </section>
+  </main>
+</div>
