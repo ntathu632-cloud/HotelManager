@@ -15,7 +15,7 @@
   background-color: #ffffff;
 }
 
-/* --- PHẦN BÊN TRÁI: VISUAL --- */
+
 .PhanHinhAnh {
   flex: 1.2;
   height: 100vh;
@@ -62,7 +62,7 @@
   font-weight: 300;
 }
 
-/* --- PHẦN BÊN PHẢI: FORM --- */
+
 .PhanNhapLieu {
   flex: 1;
   height: 100vh;

@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 // 1. Sửa tên Dashboard thành AdminDashboard cho khớp với file .ts của ông
 import { AdminDashboard } from './dashboard'; 
+import { beforeEach, describe, expect, it } from '@jest/globals';
 
 describe('AdminDashboard', () => {
   let component: AdminDashboard;

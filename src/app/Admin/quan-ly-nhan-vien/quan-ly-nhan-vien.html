@@ -1,1 +1,62 @@
-<p>quan-ly-nhan-vien works!</p>
+<div class="staff-container">
+  <div class="section-title">
+    <h3><i class="fas fa-crown"></i> Nhân Viên Xuất Sắc</h3>
+  </div>
+  
+  <div class="top-ranks">
+    <div class="rank-card" *ngFor="let top of topEmployees; let i = index">
+      <div class="rank-number">Top {{i + 1}}</div>
+      <div class="emp-avatar">{{top.avatar}}</div>
+      <div class="emp-detail">
+        <h4>{{top.name}}</h4>
+        <p>{{top.position}}</p>
+        <div class="rating">
+          <i class="fas fa-star"></i> {{top.rating}} / 5.0
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-card">
+    <div class="card-header">
+      <h3><i class="fas fa-users-cog"></i> Danh Sách Nhân Sự</h3>
+      <button class="btn-add" (click)="openAddModal()">
+        <i class="fas fa-plus-circle"></i> Thêm Nhân Viên
+      </button>
+    </div>
+
+    <table class="staff-table">
+      <thead>
+        <tr>
+          <th>Mã Số</th>
+          <th>Thông Tin Nhân Viên</th>
+          <th>Bộ Phận</th>
+          <th>Trạng Thái</th>
+          <th>Thao Tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let emp of employees">
+          <td><span class="code-label">{{emp.code}}</span></td>
+          <td>
+            <div class="user-info">
+              <span class="name">{{emp.name}}</span>
+              <span class="pos">{{emp.position}}</span>
+            </div>
+          </td>
+          <td>{{emp.department}}</td>
+          <td>
+            <span [class]="'status-badge ' + emp.status">
+              <i class="fas" [ngClass]="emp.status === 'active' ? 'fa-check' : 'fa-clock'"></i>
+              {{emp.status === 'active' ? 'Đang làm' : 'Nghỉ phép'}}
+            </span>
+          </td>
+          <td class="actions">
+            <button class="edit-btn" title="Chỉnh sửa"><i class="fas fa-user-edit"></i></button>
+            <button class="delete-btn" (click)="deleteEmployee(emp.id)" title="Xóa"><i class="fas fa-user-minus"></i></button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

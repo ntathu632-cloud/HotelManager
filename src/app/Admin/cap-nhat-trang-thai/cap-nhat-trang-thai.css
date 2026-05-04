@@ -18,7 +18,7 @@ table { width: 100%; border-collapse: collapse; }
 th { text-align: left; padding: 15px; color: #a1887f; border-bottom: 2px solid #f5f5f5; }
 td { padding: 15px; border-bottom: 1px solid #f9f9f9; }
 
-/* Dropdown chọn trạng thái */
+
 .status-select {
   padding: 8px 12px;
   border-radius: 8px;
@@ -40,7 +40,7 @@ td { padding: 15px; border-bottom: 1px solid #f9f9f9; }
 
 .btn-update:hover { background: #6d4c41; transform: translateY(-2px); }
 
-/* Badge trạng thái (Tận dụng lại CSS cũ của bà) */
+
 .badge {
   padding: 5px 12px;
   border-radius: 20px;

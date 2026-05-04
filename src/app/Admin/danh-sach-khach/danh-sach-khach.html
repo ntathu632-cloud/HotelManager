@@ -1,1 +1,102 @@
-<p>danh-sach-khach works!</p>
+<div class="customer-container">
+  <div class="header-section">
+    <div class="title-group">
+      <h2><i class="fas fa-users"></i> Quản Lý Khách Hàng</h2>
+      <p>Quản lý thông tin và phân loại tệp khách hàng của Cinnamon Hotel</p>
+    </div>
+    
+    <div class="action-bar">
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" [(ngModel)]="searchQuery" placeholder="Tìm tên hoặc số điện thoại...">
+      </div>
+      <select [(ngModel)]="selectedType" class="filter-select">
+        <option value="all">Tất cả tệp khách</option>
+        <option value="VIP">Khách VIP</option>
+        <option value="Regular">Khách Thân Thiết</option>
+        <option value="New">Khách Mới</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card vip" (click)="selectedType = 'VIP'">
+      <div class="icon-circle"><i class="fas fa-crown"></i></div>
+      <div class="stat-info">
+        <span class="label">VIP</span>
+        <span class="count">2 Khách</span>
+      </div>
+    </div>
+    <div class="stat-card regular" (click)="selectedType = 'Regular'">
+      <div class="icon-circle"><i class="fas fa-star"></i></div>
+      <div class="stat-info">
+        <span class="label">Thân Thiết</span>
+        <span class="count">2 Khách</span>
+      </div>
+    </div>
+    <div class="stat-card new" (click)="selectedType = 'New'">
+      <div class="icon-circle"><i class="fas fa-user-plus"></i></div>
+      <div class="stat-info">
+        <span class="label">Mới</span>
+        <span class="count">1 Khách</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="data-card">
+    <table class="customer-table">
+      <thead>
+        <tr>
+          <th>Khách Hàng</th>
+          <th>Phân Loại</th>
+          <th>Liên Hệ</th>
+          <th>Số Lần Đặt</th>
+          <th>Ngày Ghé Thăm</th>
+          <th>Hành Động</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let cust of filteredCustomers" [class.row-vip]="cust.type === 'VIP'">
+          <td>
+            <div class="user-profile">
+              <i class="fas fa-user-circle avatar-i"></i>
+              <div class="name-id">
+                <span class="full-name">{{cust.name}}</span>
+                <span class="id-tag">ID: #CUST-{{cust.id}}</span>
+              </div>
+            </div>
+          </td>
+          <td>
+            <span [class]="'badge ' + cust.type.toLowerCase()">
+              <i class="fas" [ngClass]="{'fa-crown': cust.type==='VIP', 'fa-award': cust.type==='Regular', 'fa-seedling': cust.type==='New'}"></i>
+              {{getCustomerTypeLabel(cust.type)}}
+            </span>
+          </td>
+          <td>
+            <div class="contact-box">
+              <span><i class="fas fa-envelope"></i> {{cust.email}}</span>
+              <span><i class="fas fa-phone"></i> {{cust.phone}}</span>
+            </div>
+          </td>
+          <td class="text-center">
+            <span class="booking-num"><i class="fas fa-suitcase-rolling"></i> {{cust.totalBookings}}</span>
+          </td>
+          <td>
+            <i class="fas fa-calendar-alt"></i> {{cust.lastVisit | date:'dd/MM/yyyy'}}
+          </td>
+          <td>
+            <div class="btn-group">
+              <button class="btn-i edit" title="Sửa"><i class="fas fa-user-pen"></i></button>
+              <button class="btn-i delete" (click)="deleteCustomer(cust.id)" title="Xóa"><i class="fas fa-user-xmark"></i></button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    
+    <div *ngIf="filteredCustomers.length === 0" class="no-data">
+      <i class="fas fa-folder-open"></i>
+      <p>Không có khách hàng nào trong danh mục này</p>
+    </div>
+  </div>
+</div>

@@ -11,7 +11,7 @@ import {QuanLyNhanVien} from './Admin/quan-ly-nhan-vien/quan-ly-nhan-vien';
 import {DanhSachKhach} from './Admin/danh-sach-khach/danh-sach-khach';
 import {ChuongTrinhGiamGia} from './Admin/chuong-trinh-giam-gia/chuong-trinh-giam-gia';
 import {HangThanhVien} from './Admin/hang-thanh-vien/hang-thanh-vien';
-import { SoDoPhongComponent } from './Admin/so-do-phong/so-do-phong';
+import { SoDoPhong } from './Admin/so-do-phong/so-do-phong';
 
 export const routes: Routes = [
   { 
@@ -29,7 +29,7 @@ export const routes: Routes = [
       },
       {
         path: 'so-do-phong',
-        component: SoDoPhongComponent
+        component: SoDoPhong
       },
       // THÊM DÒNG NÀY:
       {

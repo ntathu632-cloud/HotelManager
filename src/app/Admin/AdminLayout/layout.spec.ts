@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AdminLayout } from './layout'; // Đổi từ Layout thành AdminLayout
+import { beforeEach, describe, expect, it } from '@jest/globals';
 
 describe('AdminLayout', () => { // Đổi tên ở đây cho đồng bộ
   let component: AdminLayout; // Đổi kiểu dữ liệu ở đây

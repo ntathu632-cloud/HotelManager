@@ -1,231 +1,851 @@
-<div class="room-map-container">
-  <h2>Sơ Đồ Phòng Cinnamon</h2>
+<div class="room-page">
+  <div class="room-header">
+    <h2>Sơ Đồ Phòng Cinnamon</h2>
 
-  <!-- Header: Nút bấm & Bộ lọc -->
-  <div class="header-actions">
-    <button class="btn-add">+ Thêm phòng</button>
-    <button class="btn-type">Loại phòng</button>
+    <div class="room-actions-top">
+      <button class="plain-btn" type="button" (click)="loadRoomData()">
+        <i class="fa-solid fa-rotate-right"></i>
+        Làm mới
+      </button>
+    </div>
+
+    <div class="legend">
+  <button class="filter-btn" type="button"
+    [class.active]="filterStatus === 'All'"
+    (click)="setFilter('All')">
+    Tất cả
+    <span class="filter-count">{{ getRoomCountByStatus('All') }}</span>
+  </button>
+
+  <button class="filter-btn" type="button"
+    [class.active]="filterStatus === 'available'"
+    (click)="setFilter('available')">
+    <i class="legend-square legend-available"></i>
+    Trống
+    <span class="filter-count">{{ getRoomCountByStatus('available') }}</span>
+  </button>
+
+  <button class="filter-btn" type="button"
+    [class.active]="filterStatus === 'occupied'"
+    (click)="setFilter('occupied')">
+    <i class="legend-square legend-occupied"></i>
+    Đang ở
+    <span class="filter-count">{{ getRoomCountByStatus('occupied') }}</span>
+  </button>
+
+  <button class="filter-btn" type="button"
+    [class.active]="filterStatus === 'cleaning'"
+    (click)="setFilter('cleaning')">
+    <i class="legend-square legend-cleaning"></i>
+    Đang dọn
+    <span class="filter-count">{{ getRoomCountByStatus('cleaning') }}</span>
+  </button>
+
+  <button class="filter-btn" type="button"
+    [class.active]="filterStatus === 'booked'"
+    (click)="setFilter('booked')">
+    <i class="legend-square legend-booked"></i>
+    Đã đặt
+    <span class="filter-count">{{ getRoomCountByStatus('booked') }}</span>
+  </button>
+</div>
   </div>
 
-  <div class="filter-bar">
-    <div class="filter-item" (click)="setFilter('Trong')">
-      <span class="dot trong"></span> Trống
-    </div>
-    <div class="filter-item" (click)="setFilter('Dang-o')">
-      <span class="dot dang-o"></span> Đang ở
-    </div>
-    <div class="filter-item" (click)="setFilter('Dang-don')">
-      <span class="dot dang-don"></span> Đang dọn
-    </div>
-    <div class="filter-item" (click)="setFilter('Da-dat')">
-      <span class="dot da-dat"></span> Đã đặt
-    </div>
-    <button (click)="setFilter('All')" *ngIf="filterStatus !== 'All'">Xóa lọc</button>
-  </div>
-
-  <!-- Tabs Tầng -->
   <div class="floor-tabs">
-    <button *ngFor="let f of [1,2,3]" 
-            [class.active]="currentFloor === f"
-            (click)="changeFloor(f)">
-      TẦNG {{f}}
+    <button
+      *ngFor="let floor of floors"
+      class="floor-tab"
+      type="button"
+      [class.active]="currentFloor === floor"
+      (click)="setFloor(floor)">
+      TẦNG {{ floor }}
     </button>
   </div>
 
-  <!-- Khu vực sơ đồ -->
-  <div class="map-wrapper">
-    <div class="elevator"><span>{{currentFloor}}</span><br>THANG MÁY</div>
+  <div *ngIf="loading" class="loading">Đang tải dữ liệu...</div>
 
-    <div class="grid-layout">
-      <!-- Lặp 8 phòng của tầng -->
-      <div *ngFor="let room of roomsInFloor" 
-           class="room-card" 
-           [class]="room.status"
-           [class.faded]="filterStatus !== 'All' && filterStatus !== room.status">
-        
-        <div class="room-info">
-          <span class="room-number">{{room.id}}</span>
-          <span class="room-price">{{room.price}}đ</span>
-        </div>
-        <div class="room-type">{{room.type}}</div>
-
-        <div class="room-icons">
-          <button (click)="openForm('customer', room)">👤</button>
-          <button (click)="openForm('swap', room)">⇄</button>
-          <button (click)="openForm('out', room)">➜</button>
-          <button (click)="openForm('edit', room)">⚙</button>
-        </div>
-      </div>
-      
-      <!-- Hành lang ở giữa (Dùng CSS Grid để chèn vào giữa hàng 1 và 2) -->
-      <div class="hallway">H À N H L A N G</div>
+  <div class="hotel-map" *ngIf="!loading">
+    <div class="hotel-side-box elevator-box">
+      <div class="floor-number">{{ currentFloor }}</div>
+      <i class="fa-solid fa-elevator side-icon"></i>
+      <div class="side-title">THANG MÁY</div>
     </div>
 
-    <div class="stairs">THANG BỘ</div>
+    <div class="hotel-map-center">
+      <div class="rooms-row">
+        <div
+          class="room-card-map"
+          *ngFor="let room of filteredRooms.slice(0, 4)"
+          [ngClass]="getStatusClass(room.RoomStatus)"
+          [class.dimmed]="
+          filterStatus !== 'All' &&
+          !(
+            (filterStatus === 'booked' && room.ReservedBooking && !room.ActiveBooking) ||
+            (filterStatus !== 'booked' && room.RoomStatus?.toLowerCase() === filterStatus)
+          )
+        "
+          (click)="openRoomDetail(room)">
+
+          <div class="room-card-head">
+            <h3>{{ room.RoomNumber }}</h3>
+            <span>{{ formatMoney(room.PricePerNight) }}</span>
+          </div>
+
+          <p class="room-type">{{ room.TypeName }}</p>
+          <div class="guest-info" *ngIf="getDisplayCustomer(room) || (room.ReservedBooking && !room.ActiveBooking)">
+          <div class="guest-name" *ngIf="getDisplayCustomer(room)">
+            {{ getDisplayCustomer(room)?.FullName }}
+          </div>
+
+          <div class="guest-time" *ngIf="room.ActiveBooking">
+            Hẹn trả: {{ formatDateTime(room.ActiveBooking.ExpectedCheckOutTime) }}
+          </div>
+
+          <div class="guest-time" *ngIf="room.ReservedBooking && !room.ActiveBooking">
+            Hẹn nhận: {{ formatDateTime(room.ReservedBooking.ExpectedCheckInTime) }}
+          </div>
+        </div>
+
+          <div class="card-icons">
+            <button type="button" title="Chi tiết" (click)="$event.stopPropagation(); openRoomDetail(room)">
+              <i class="fa-solid" [ngClass]="getRoomIcon(room)"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hallway">H À N H&nbsp;&nbsp;L A N G</div>
+
+      <div class="rooms-row">
+        <div
+          class="room-card-map"
+          *ngFor="let room of filteredRooms.slice(4, 8)"
+          [ngClass]="getStatusClass(room.RoomStatus)"
+          [class.dimmed]="
+          filterStatus !== 'All' &&
+          !(
+            (filterStatus === 'booked' && room.ReservedBooking && !room.ActiveBooking) ||
+            (filterStatus !== 'booked' && room.RoomStatus?.toLowerCase() === filterStatus)
+          )
+        "
+          (click)="openRoomDetail(room)">
+
+          <div class="room-card-head">
+            <h3>{{ room.RoomNumber }}</h3>
+            <span>{{ formatMoney(room.PricePerNight) }}</span>
+          </div>
+
+          <p class="room-type">{{ room.TypeName }}</p>
+
+          <div class="guest-info" *ngIf="getDisplayCustomer(room) || (room.ReservedBooking && !room.ActiveBooking)">
+          <div class="guest-name" *ngIf="getDisplayCustomer(room)">
+            {{ getDisplayCustomer(room)?.FullName }}
+          </div>
+
+          <div class="guest-time" *ngIf="room.ActiveBooking">
+            Hẹn trả: {{ formatDateTime(room.ActiveBooking.ExpectedCheckOutTime) }}
+          </div>
+
+          <div class="guest-time" *ngIf="room.ReservedBooking && !room.ActiveBooking">
+            Hẹn nhận: {{ formatDateTime(room.ReservedBooking.ExpectedCheckInTime) }}
+          </div>
+        </div>
+
+          <div class="card-icons">
+            <button type="button" title="Chi tiết" (click)="$event.stopPropagation(); openRoomDetail(room)">
+              <i class="fa-solid" [ngClass]="getRoomIcon(room)"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hotel-side-box stairs-box">
+      <i class="fa-solid fa-person-walking side-icon"></i>
+      <div class="side-title">THANG BỘ</div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" *ngIf="showModal">
+    <div class="room-modal">
+      <div class="modal-header">
+        <div>
+          <h3>Phòng {{ selectedRoom?.RoomNumber }}</h3>
+          <p>{{ selectedRoom?.TypeName }} • {{ getStatusText(selectedRoom?.RoomStatus) }}</p>
+        </div>
+
+        <button class="close-btn" type="button" (click)="closeModal()">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="inline-message" *ngIf="message" [ngClass]="messageType">
+          {{ message }}
+        </div>
+
+        <div class="action-section icon-action-section">
+          <!-- AVAILABLE -->
+          <button
+            class="btn btn-success"
+            type="button"
+            *ngIf="isAvailable()"
+            title="Check-in thường"
+            (click)="openCheckInForm()">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            Check-in
+          </button>
+
+          <button
+            class="btn btn-primary"
+            type="button"
+            *ngIf="isAvailable()"
+            title="Đặt phòng trước"
+            (click)="openBookingForm()">
+            <i class="fa-solid fa-calendar-plus"></i>
+            Đặt trước
+          </button>
+
+          <!-- BOOKED -->
+          <button
+            class="btn btn-success"
+            type="button"
+            *ngIf="selectedRoom?.ReservedBooking && !selectedRoom?.ActiveBooking"
+            title="Check-in khách đặt trước"
+            (click)="openReservedCheckInForm()">
+            <i class="fa-solid fa-user-check"></i>
+            Kiểm tra thông tin
+          </button>
+
+          <button
+            class="btn btn-danger"
+            type="button"
+            *ngIf="selectedRoom?.ReservedBooking && !selectedRoom?.ActiveBooking"
+            title="Hủy đặt phòng"
+            (click)="cancelReservedBooking()">
+            <i class="fa-solid fa-calendar-xmark"></i>
+            Hủy đặt
+          </button>
+
+          <!-- OCCUPIED -->
+          <button
+            class="btn btn-secondary"
+            type="button"
+            *ngIf="selectedRoom?.ActiveBooking"
+            title="Thông tin khách"
+            (click)="currentPanel = 'customer'">
+            <i class="fa-solid fa-circle-info"></i>
+            Khách hàng
+          </button>
+
+          <button
+            class="btn btn-primary"
+            type="button"
+            *ngIf="selectedRoom?.ActiveBooking"
+            title="Dịch vụ"
+            (click)="openServiceForm()">
+            <i class="fa-solid fa-bell-concierge"></i>
+            Dịch vụ
+          </button>
+
+          <button
+            class="btn btn-warning"
+            type="button"
+            *ngIf="selectedRoom?.ActiveBooking"
+            title="Đổi phòng"
+            (click)="openSwapForm()">
+            <i class="fa-solid fa-right-left"></i>
+            Đổi phòng
+          </button>
+
+          <button
+          class="btn btn-primary"
+          type="button"
+          *ngIf="selectedRoom?.ActiveBooking"
+          title="Thanh toán"
+          (click)="openPayment()">
+          <i class="fa-solid fa-credit-card"></i>
+          Thanh toán
+        </button>
+
+          <button
+            class="btn btn-danger"
+            type="button"
+            *ngIf="selectedRoom?.ActiveBooking"
+            title="Checkout"
+            (click)="requestCheckout()">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            Checkout
+          </button>
+
+          <!-- CLEANING -->
+          <button
+            class="btn btn-primary"
+            type="button"
+            *ngIf="isCleaning()"
+            title="Dọn xong"
+            (click)="markCleaningDone()">
+            <i class="fa-solid fa-broom"></i>
+            Dọn xong
+          </button>
+        </div>
+
+        <!-- DETAIL -->
+        <div class="info-section" *ngIf="currentPanel === 'detail'">
+          <h4>Tổng quan</h4>
+
+          <div class="info-grid">
+            <div>
+              <label>Phòng</label>
+              <b>{{ selectedRoom?.RoomNumber || '-Trống-' }}</b>
+            </div>
+
+            <div>
+              <label>Loại phòng</label>
+              <b>{{ selectedRoom?.TypeName || '-Trống-' }}</b>
+            </div>
+
+            <div>
+              <label>Giá giờ</label>
+              <b>{{ formatMoney(selectedRoom?.PricePerHour) }}</b>
+            </div>
+
+            <div>
+              <label>Giá đêm</label>
+              <b>{{ formatMoney(selectedRoom?.PricePerNight) }}</b>
+            </div>
+
+            <div>
+              <label>Trạng thái</label>
+              <b>{{ getStatusText(selectedRoom?.RoomStatus) }}</b>
+            </div>
+
+            <div>
+              <label>Tầng</label>
+              <b>{{ selectedRoom?.Floor || '-Trống-' }}</b>
+            </div>
+          </div>
+        </div>
+
+        <!-- CUSTOMER -->
+        <div class="info-section" *ngIf="currentPanel === 'customer'">
+          <div class="section-header">
+          <h4>Thông tin khách hàng</h4>
+
+          <div class="section-actions">
+            <button
+              class="btn btn-success"
+              type="button"
+              (click)="isEditingCustomer = true">
+              <i class="fa-solid fa-pen"></i>
+              Cập nhật
+            </button>
+
+            <button
+              class="btn btn-primary"
+              type="button"
+              *ngIf="isEditingCustomer"
+              (click)="updateGuestInfo(); isEditingCustomer = false">
+              <i class="fa-solid fa-floppy-disk"></i>
+              Lưu
+            </button>
+          </div>
+        </div>
+
+          <div class="info-grid">
+          <div>
+            <label>Họ tên</label>
+            <b *ngIf="!isEditingCustomer">{{ getDisplayCustomer()?.FullName || '-Trống-' }}</b>
+            <input *ngIf="isEditingCustomer" [(ngModel)]="getDisplayCustomer().FullName">
+          </div>
+
+          <div>
+            <label>CCCD</label>
+            <b *ngIf="!isEditingCustomer">{{ getDisplayCustomer()?.IdentityCard || '-Trống-' }}</b>
+            <input *ngIf="isEditingCustomer" [(ngModel)]="getDisplayCustomer().IdentityCard">
+          </div>
+
+          <div>
+            <label>Số điện thoại</label>
+            <b *ngIf="!isEditingCustomer">{{ getDisplayCustomer()?.PhoneNumber || '-Trống-' }}</b>
+            <input *ngIf="isEditingCustomer" [(ngModel)]="getDisplayCustomer().PhoneNumber">
+          </div>
+
+          <div>
+            <label>Giới tính</label>
+            <b *ngIf="!isEditingCustomer">{{ getDisplayCustomer()?.Gender || '-Trống-' }}</b>
+            <select *ngIf="isEditingCustomer" [(ngModel)]="getDisplayCustomer().Gender">
+              <option value="">--Giới tính--</option>
+              <option value="Nam">Nam</option>
+              <option value="Nữ">Nữ</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Ngày sinh</label>
+            <b *ngIf="!isEditingCustomer">
+              {{ getDisplayCustomer()?.BirthDate ? (getDisplayCustomer()?.BirthDate | date:'dd/MM/yyyy') : '-Trống-' }}
+            </b>
+            <input
+              *ngIf="isEditingCustomer"
+              type="date"
+              [(ngModel)]="getDisplayCustomer().BirthDate">
+          </div>
+
+          <div>
+            <label>Email</label>
+            <b *ngIf="!isEditingCustomer">{{ getDisplayCustomer()?.Email || '-Trống-' }}</b>
+            <input *ngIf="isEditingCustomer" [(ngModel)]="getDisplayCustomer().Email">
+          </div>
+
+          <div>
+            <label>Địa chỉ</label>
+            <b *ngIf="!isEditingCustomer">{{ getDisplayCustomer()?.Address || '-Trống-' }}</b>
+            <input *ngIf="isEditingCustomer" [(ngModel)]="getDisplayCustomer().Address">
+          </div>
+
+          <div>
+            <label>Quốc tịch</label>
+            <b *ngIf="!isEditingCustomer">{{ getDisplayCustomer()?.Nationality || '-Trống-' }}</b>
+            <input *ngIf="isEditingCustomer" [(ngModel)]="getDisplayCustomer().Nationality">
+          </div>
+
+            <div>
+              <label>Booking ID</label>
+              <b>{{ getDisplayBooking()?.BookingID || '-Trống-' }}</b>
+            </div>
+
+            <div>
+              <label>Loại thuê</label>
+              <b>{{ getDisplayBooking()?.BookingType || '-Trống-' }}</b>
+            </div>
+
+            <div>
+              <label>Check-in</label>
+              <b>{{ formatDateTime(getDisplayBooking()?.CheckInTime) }}</b>
+            </div>
+
+            <div>
+              <label>Dự kiến nhận</label>
+              <b>{{ formatDateTime(getDisplayBooking()?.ExpectedCheckInTime) }}</b>
+            </div>
+
+            <div>
+              <label>Dự kiến trả</label>
+              <b>{{ formatDateTime(getDisplayBooking()?.ExpectedCheckOutTime) }}</b>
+            </div>
+          </div>
+        </div>
+
+<!-- CHECK-IN -->
+<div class="form-box" *ngIf="currentPanel === 'checkin'">
+  <h4>Check-in khách thường</h4>
+
+  <div class="form-grid">
+    <div class="OClips">
+      <label class="NhanDuLieu">Họ và tên khách hàng *</label>
+      <input [(ngModel)]="checkInForm.FullName" name="checkinFullNameNoAuto" autocomplete="new-password" placeholder="Ví dụ: Nguyễn Văn A">
+    </div>
+
+    <div class="OClips">
+      <label class="NhanDuLieu">Số CCCD/Passport *</label>
+      <input [(ngModel)]="checkInForm.IdentityCard" name="checkinIdentityCardNoAuto" autocomplete="new-password" placeholder="Nhập số định danh">
+    </div>
+
+    <div class="OClips">
+      <label class="NhanDuLieu">Số điện thoại liên lạc *</label>
+      <input [(ngModel)]="checkInForm.PhoneNumber" name="checkinPhoneNumberNoAuto" autocomplete="new-password" placeholder="Nhập số điện thoại">
+    </div>
+
+    <div class="OClips">
+      <label class="NhanDuLieu">Loại thuê</label>
+      <select [(ngModel)]="checkInForm.BookingType" name="checkinBookingType">
+        <option *ngFor="let type of bookingTypes" [value]="type.value">
+          {{ type.label }}
+        </option>
+      </select>
+    </div>
+
+    <div class="OClips">
+      <label class="NhanDuLieu">Ngày giờ dự kiến trả phòng</label>
+      <input
+        [(ngModel)]="checkInForm.ExpectedCheckOutTime"
+        name="checkinExpectedCheckOutTime"
+        type="datetime-local">
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-success" type="button" (click)="checkIn()">Xác nhận check-in</button>
+    <button class="btn btn-secondary" type="button" (click)="currentPanel = 'detail'">Hủy</button>
+  </div>
+</div>
+        <!-- BOOKING -->
+<div class="form-box" *ngIf="currentPanel === 'booking'">
+  <h4>Đặt phòng trước</h4>
+
+  <div class="form-grid">
+    <div class="OClips">
+      <label class="NhanDuLieu">Họ tên khách hàng *</label>
+      <input [(ngModel)]="bookingForm.FullName" name="bookingFullNameNoAuto" autocomplete="new-password" placeholder="Nhập họ tên">
+    </div>
+
+    <div class="OClips">
+      <label class="NhanDuLieu">CCCD/Passport *</label>
+      <input [(ngModel)]="bookingForm.IdentityCard" name="bookingIdentityCardNoAuto" autocomplete="new-password" placeholder="Nhập CCCD/Passport">
+    </div>
+
+    <div class="OClips">
+      <label class="NhanDuLieu">Số điện thoại *</label>
+      <input [(ngModel)]="bookingForm.PhoneNumber" name="bookingPhoneNumberNoAuto" autocomplete="new-password" placeholder="Nhập số điện thoại">
+    </div>
+
+    <div class="OClips">
+      <label class="NhanDuLieu">Email</label>
+      <input [(ngModel)]="bookingForm.Email" name="bookingEmailNoAuto" autocomplete="new-password" placeholder="Nhập email">
+    </div>
+
+    <div class="OClips">
+      <label class="NhanDuLieu">Địa chỉ</label>
+      <input [(ngModel)]="bookingForm.Address" name="bookingAddressNoAuto" autocomplete="new-password" placeholder="Nhập địa chỉ">
+    </div>
+
+    <div class="OClips">
+      <label class="NhanDuLieu">Giới tính</label>
+      <select [(ngModel)]="bookingForm.Gender" name="bookingGender">
+        <option value="">-- Chọn giới tính --</option>
+        <option value="Nam">Nam</option>
+        <option value="Nữ">Nữ</option>
+      </select>
+    </div>
+
+    <div class="OClips">
+      <label class="NhanDuLieu">Ngày sinh</label>
+      <input type="date" [(ngModel)]="bookingForm.BirthDate" name="bookingBirthDate">
+    </div>
+
+    <div class="OClips">
+      <label class="NhanDuLieu">Loại thuê</label>
+      <select [(ngModel)]="bookingForm.BookingType" name="bookingType">
+        <option *ngFor="let type of bookingTypes" [value]="type.value">
+          {{ type.label }}
+        </option>
+      </select>
+    </div>
+
+    <div class="OClips">
+      <label class="NhanDuLieu">Ngày giờ dự kiến nhận phòng *</label>
+      <input [(ngModel)]="bookingForm.ExpectedCheckInTime" name="bookingExpectedCheckInTime" type="datetime-local">
+    </div>
+
+    <div class="OClips">
+      <label class="NhanDuLieu">Ngày giờ dự kiến trả phòng *</label>
+      <input [(ngModel)]="bookingForm.ExpectedCheckOutTime" name="bookingExpectedCheckOutTime" type="datetime-local">
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="button" (click)="createBooking()">Xác nhận đặt phòng</button>
+    <button class="btn btn-secondary" type="button" (click)="currentPanel = 'detail'">Hủy</button>
   </div>
 </div>
 
-<!-- MODAL FORM -->
-<div class="modal-overlay" *ngIf="isModalOpen" (click)="closeModal()">
-  <div class="modal-content" (click)="$event.stopPropagation()">
-    
-    <!-- Close Button -->
-    <button class="close-btn" (click)="closeModal()">✕</button>
+<!-- RESERVED CHECK-IN -->
+<div class="form-box" *ngIf="currentPanel === 'reserved-checkin'">
+  <h4>Kiểm tra thông tin khách đặt trước</h4>
 
-    <!-- Form: Customer Info (👤) -->
-    <div *ngIf="modalType === 'customer'" class="form-container">
-      <h2>Thông Tin Khách Hàng</h2>
-      <p class="room-info">Phòng: <strong>{{selectedRoom.id}}</strong> | {{selectedRoom.type}} | {{selectedRoom.price}}đ</p>
-      
-      <form (ngSubmit)="submitForm()">
-        <div class="form-group">
-          <label>Tên khách hàng *</label>
-          <input type="text" [(ngModel)]="customerForm.name" name="name" required placeholder="VD: Nguyễn Văn A">
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label>Số điện thoại *</label>
-            <input type="tel" [(ngModel)]="customerForm.phone" name="phone" required placeholder="0984123456">
-          </div>
-          <div class="form-group">
-            <label>Email</label>
-            <input type="email" [(ngModel)]="customerForm.email" name="email" placeholder="email@example.com">
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label>Check-in *</label>
-            <input type="date" [(ngModel)]="customerForm.checkIn" name="checkIn" required>
-          </div>
-          <div class="form-group">
-            <label>Check-out *</label>
-            <input type="date" [(ngModel)]="customerForm.checkOut" name="checkOut" required>
-          </div>
-        </div>
-
-        <div class="form-actions">
-          <button type="button" class="btn-cancel" (click)="closeModal()">Hủy</button>
-          <button type="submit" class="btn-submit">Lưu Thông Tin</button>
-        </div>
-      </form>
+  <div class="info-grid">
+    <div>
+      <label>Họ tên</label>
+      <input [(ngModel)]="getDisplayCustomer().FullName">
     </div>
 
-    <!-- Form: Swap Room (⇄) -->
-    <div *ngIf="modalType === 'swap'" class="form-container">
-      <h2>Chuyển Phòng</h2>
-      <p class="room-info">Phòng hiện tại: <strong>{{selectedRoom.id}}</strong></p>
-      
-      <form (ngSubmit)="submitForm()">
-        <div class="form-group">
-          <label>Chọn tầng muốn chuyển *</label>
-          <select [(ngModel)]="swapForm.targetFloor" name="targetFloor" required>
-            <option value="1">Tầng 1</option>
-            <option value="2">Tầng 2</option>
-            <option value="3">Tầng 3</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label>Phòng đích *</label>
-          <input type="text" [(ngModel)]="swapForm.targetRoomId" name="targetRoomId" required 
-                 placeholder="VD: 101" list="available-rooms">
-          <datalist id="available-rooms">
-            <option *ngFor="let room of allRooms" 
-                    [value]="room.id" 
-                    [disabled]="room.status !== 'Trong'">
-              Phòng {{room.id}} - {{room.type}} ({{room.price}}đ)
-            </option>
-          </datalist>
-        </div>
-
-        <div class="alert-info">
-          ℹ️ Khách sẽ được chuyển sang phòng mới. Hãy chắc chắn phòng đích đã được dọn sạch.
-        </div>
-
-        <div class="form-actions">
-          <button type="button" class="btn-cancel" (click)="closeModal()">Hủy</button>
-          <button type="submit" class="btn-submit">Chuyển Phòng</button>
-        </div>
-      </form>
+    <div>
+      <label>CCCD/Passport</label>
+      <input [(ngModel)]="getDisplayCustomer().IdentityCard">
     </div>
 
-    <!-- Form: Check Out (➜) -->
-    <div *ngIf="modalType === 'out'" class="form-container">
-      <h2>Trả Phòng / Check-out</h2>
-      <p class="room-info">Phòng: <strong>{{selectedRoom.id}}</strong> | {{selectedRoom.type}} | {{selectedRoom.price}}đ</p>
-      
-      <form (ngSubmit)="submitForm()">
-        <div class="form-group">
-          <label>Tình trạng phòng *</label>
-          <select [(ngModel)]="checkOutForm.damage" name="damage" required>
-            <option value="none">Không hư hỏng</option>
-            <option value="minor">Hư hỏng nhẹ</option>
-            <option value="major">Hư hỏng nặng</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label>Phí phát sinh thêm (VND)</label>
-          <input type="number" [(ngModel)]="checkOutForm.extraCharges" name="extraCharges" 
-                 min="0" placeholder="0">
-        </div>
-
-        <div class="form-group">
-          <label>Ghi chú</label>
-          <textarea [(ngModel)]="checkOutForm.notes" name="notes" 
-                    placeholder="Mô tả tình trạng phòng, hư hỏng..." rows="4"></textarea>
-        </div>
-
-        <div class="alert-warning">
-          ⚠️ Vui lòng kiểm tra kỹ tình trạng phòng trước khi xác nhận trả phòng.
-        </div>
-
-        <div class="form-actions">
-          <button type="button" class="btn-cancel" (click)="closeModal()">Hủy</button>
-          <button type="submit" class="btn-danger">Xác Nhận Trả Phòng</button>
-        </div>
-      </form>
+    <div>
+      <label>Số điện thoại</label>
+      <input [(ngModel)]="getDisplayCustomer().PhoneNumber">
     </div>
 
-    <!-- Form: Edit Room (⚙️) -->
-    <div *ngIf="modalType === 'edit'" class="form-container">
-      <h2>Chỉnh Sửa Thông Tin Phòng</h2>
-      <p class="room-info">Phòng: <strong>{{selectedRoom.id}}</strong></p>
-      
-      <form (ngSubmit)="submitForm()">
-        <div class="form-group">
-          <label>Loại phòng *</label>
-          <select [(ngModel)]="editRoomForm.type" name="type" required>
-            <option value="Standard">Standard</option>
-            <option value="Deluxe">Deluxe</option>
-            <option value="Suite">Suite</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label>Giá phòng (VND) *</label>
-          <input type="number" [(ngModel)]="editRoomForm.price" name="price" required 
-                 min="0" placeholder="400000">
-        </div>
-
-        <div class="form-group">
-          <label>Ghi chú / Tình trạng</label>
-          <textarea [(ngModel)]="editRoomForm.notes" name="notes" 
-                    placeholder="Ghi chú về phòng, tiện nghi, vấn đề cần sửa..." rows="4"></textarea>
-        </div>
-
-        <div class="alert-info">
-          ℹ️ Những thay đổi sẽ được cập nhật ngay trong hệ thống.
-        </div>
-
-        <div class="form-actions">
-          <button type="button" class="btn-cancel" (click)="closeModal()">Hủy</button>
-          <button type="submit" class="btn-submit">Lưu Thay Đổi</button>
-        </div>
-      </form>
+    <div>
+      <label>Giới tính</label>
+      <select [(ngModel)]="getDisplayCustomer().Gender">
+        <option value="">-- Chọn giới tính --</option>
+        <option value="Nam">Nam</option>
+        <option value="Nữ">Nữ</option>
+      </select>
     </div>
 
+    <div>
+      <label>Ngày sinh</label>
+      <input type="date" [(ngModel)]="getDisplayCustomer().BirthDate">
+    </div>
+
+    <div>
+      <label>Email</label>
+      <input [(ngModel)]="getDisplayCustomer().Email">
+    </div>
+
+    <div>
+      <label>Địa chỉ</label>
+      <input [(ngModel)]="getDisplayCustomer().Address">
+    </div>
+
+    <div>
+      <label>Quốc tịch</label>
+      <input [(ngModel)]="getDisplayCustomer().Nationality">
+    </div>
+
+    <div>
+      <label>Dự kiến nhận phòng</label>
+      <b>{{ formatDateTime(getReservedBooking()?.ExpectedCheckInTime) }}</b>
+    </div>
+
+    <div>
+      <label>Dự kiến trả phòng</label>
+      <b>{{ formatDateTime(getReservedBooking()?.ExpectedCheckOutTime) }}</b>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="button" (click)="updateGuestInfo()">
+      Lưu thông tin
+    </button>
+
+    <button class="btn btn-success" type="button" (click)="checkInReserved()">
+      Xác nhận check-in đặt trước
+    </button>
+
+    <button class="btn btn-secondary" type="button" (click)="currentPanel = 'detail'">
+      Hủy
+    </button>
+  </div>
+</div>
+
+        <!-- SERVICE -->
+        <div class="form-box" *ngIf="currentPanel === 'service'">
+          <h4>Dịch vụ</h4>
+
+          <div class="form-grid">
+            <select [(ngModel)]="selectedServiceID" name="selectedServiceID">
+              <option [ngValue]="null">-- Chọn dịch vụ --</option>
+              <option *ngFor="let service of services" [ngValue]="service.ServiceID">
+                {{ service.ServiceName }} - {{ formatMoney(service.Price) }} / {{ service.Unit }}
+              </option>
+            </select>
+
+            <input [(ngModel)]="serviceQuantity" name="serviceQuantity" type="number" min="1" placeholder="Số lượng">
+          </div>
+
+          <div *ngIf="getSelectedService()" class="empty-note">
+            Tạm tính:
+            {{ formatMoney((getSelectedService()?.Price || 0) * serviceQuantity) }}
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" type="button" (click)="orderService()">Thêm dịch vụ</button>
+            <button class="btn btn-secondary" type="button" (click)="currentPanel = 'detail'">Đóng</button>
+          </div>
+
+          <hr>
+
+          <h4>Dịch vụ đã dùng</h4>
+
+          <div *ngIf="serviceOrders.length === 0" class="empty-note">
+            Chưa sử dụng dịch vụ nào.
+          </div>
+
+          <div *ngIf="serviceOrders.length > 0" class="service-list">
+            <div class="service-row" *ngFor="let order of serviceOrders">
+              <div>
+                <b>{{ order.ServiceName }}</b>
+                <p>
+                  SL: {{ order.Quantity }} -
+                  Đơn giá: {{ formatMoney(order.Price) }} -
+                  Tổng: {{ formatMoney(order.Total) }}
+                </p>
+                <small>{{ formatDateTime(order.OrderTime) }}</small>
+              </div>
+
+              <button class="btn btn-danger" type="button" (click)="deleteServiceOrder(order.OrderID)">
+                Xóa
+              </button>
+            </div>
+          </div>
+
+          <div class="confirm-box service-total-box" *ngIf="serviceOrders.length > 0">
+  <b>Tổng tiền dịch vụ: {{ formatMoney(getServiceTotal()) }}</b>
+</div>
+        </div>
+
+        <!-- SWAP -->
+        <div class="form-box" *ngIf="currentPanel === 'swap'">
+          <h4>Đổi phòng</h4>
+
+          <div *ngIf="availableRooms.length === 0" class="empty-note">
+            Không có phòng trống để đổi.
+          </div>
+
+          <div class="swap-room-list" *ngIf="availableRooms.length > 0">
+            <button
+              class="swap-room-item"
+              type="button"
+              *ngFor="let room of availableRooms"
+              [class.selected]="selectedNewRoomID === room.RoomID"
+              (click)="selectedNewRoomID = room.RoomID">
+
+              <div class="swap-room-left">
+                <span class="swap-check">
+                  <i class="fa-solid fa-check"></i>
+                </span>
+
+                <div>
+                  <b>Phòng {{ room.RoomNumber }}</b>
+                  <p>{{ room.TypeName }}</p>
+                </div>
+              </div>
+
+              <div class="swap-room-right">
+                <strong>{{ formatMoney(room.PricePerNight) }}/đêm</strong>
+                <small>Phòng trống</small>
+              </div>
+            </button>
+          </div>
+
+          <div class="form-actions" *ngIf="availableRooms.length > 0">
+            <button class="btn btn-warning" type="button" (click)="swapRoom()">Xác nhận đổi phòng</button>
+            <button class="btn btn-secondary" type="button" (click)="currentPanel = 'detail'">Hủy</button>
+          </div>
+        </div>
+        <!-- PAYMENT -->
+        <div class="form-box" *ngIf="currentPanel === 'payment'">
+          <h4>Thanh toán</h4>
+
+          <p>Phòng: <b>{{ selectedRoom?.RoomNumber }}</b></p>
+          <p>Khách: <b>{{ getDisplayCustomer()?.FullName || '-Trống-' }}</b></p>
+                    <div class="form-grid">
+            <div>
+              <label>Phương thức thanh toán</label>
+              <select [(ngModel)]="paymentMethod">
+                <option value="cash">Tiền mặt</option>
+                <option value="transfer">Chuyển khoản</option>
+              </select>
+            </div>
+
+            <div>
+              <label>Mã giảm giá</label>
+              <input 
+  [(ngModel)]="discountCode" 
+  (blur)="checkVoucher()"
+  placeholder="Nhập mã giảm giá">
+
+<div *ngIf="voucherMessage"
+     [style.color]="voucherValid ? 'green' : 'red'"
+     style="font-size: 13px; margin-top: 4px;">
+  {{ voucherMessage }}
+</div>
+            </div>
+          </div>
+
+         <div class="confirm-box bank-box" *ngIf="paymentMethod === 'transfer'">
+  <div class="bank-left">
+    <h4>Thông tin chuyển khoản</h4>
+
+    <p><span>Ngân hàng</span><b>MB Bank</b></p>
+    <p><span>Chủ tài khoản</span><b>CINNAMON HOTEL</b></p>
+    <p><span>Số tài khoản</span><b>123456789</b></p>
+    <p><span>Nội dung</span><b>TT PHONG {{ selectedRoom?.RoomNumber }}</b></p>
+  </div>
+
+  <div class="bank-right">
+    <img src="assets/images/qr-bank.png" alt="QR chuyển khoản">
+  </div>
+</div>
+
+         <div class="confirm-box bill-box">
+  <table class="bill-table">
+    <tbody>
+      <tr>
+        <td><b>Tiền phòng</b></td>
+        <td class="money"></td>
+      </tr>
+
+      <tr *ngFor="let r of roomDetails" class="room-sub-row">
+        <td>
+          <div class="room-sub-info">
+            <b>Phòng {{ r.RoomNumber }}</b>
+            <span>{{ formatDateTime(r.StartTime) }} - {{ formatDateTime(r.EndTime) }}</span>
+          </div>
+        </td>
+        <td class="money"><b>{{ formatMoney(r.Amount || 0) }}</b></td>
+      </tr>
+
+      <tr>
+        <td><b>Dịch vụ</b></td>
+        <td class="money"><b>{{ formatMoney(getServiceTotal()) }}</b></td>
+      </tr>
+
+      <tr *ngIf="voucherValid && getEstimatedTotal() > getFinalTotal()">
+        <td><b>Giảm giá</b></td>
+        <td class="money discount">- {{ formatMoney(getEstimatedTotal() - getFinalTotal()) }}</td>
+      </tr>
+
+      <tr class="total-line">
+        <td><b>TỔNG</b></td>
+        <td class="money total-money">{{ formatMoney(getFinalTotal()) }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+          <div class="form-actions">
+            <button
+              class="btn btn-primary"
+              type="button"
+              (click)="printInvoice(selectedRoom.ActiveBooking.BookingID)">
+              In hóa đơn
+            </button>
+
+            <button
+              class="btn btn-secondary"
+              type="button"
+              (click)="currentPanel = 'detail'">
+              Hủy
+            </button>
+          </div>
+        </div>
+        <!-- CHECKOUT -->
+        <div class="confirm-box" *ngIf="currentPanel === 'checkout'">
+          <h4>Checkout</h4>
+
+          <p>Phòng: <b>{{ selectedRoom?.RoomNumber }}</b></p>
+          <p>Khách: <b>{{ getDisplayCustomer()?.FullName || '-Trống-' }}</b></p>
+          <p>Tiền dịch vụ: <b>{{ formatMoney(getServiceTotal()) }}</b></p>
+
+          <p *ngIf="!isInvoicePrinted" class="empty-note">
+            Vui lòng in hóa đơn trước khi hoàn tất checkout.
+          </p>
+
+          <div class="form-actions">
+            <button
+              class="btn btn-secondary"
+              type="button"
+              *ngIf="selectedRoom?.ActiveBooking"
+              (click)="printInvoice(selectedRoom.ActiveBooking.BookingID)">
+              In hóa đơn
+            </button>
+
+            <button class="btn btn-danger" type="button" (click)="checkout()">
+              Hoàn tất checkout
+            </button>
+
+            <button class="btn btn-secondary" type="button" (click)="currentPanel = 'detail'">
+              Hủy
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
