@@ -7,7 +7,7 @@ import { authGuard } from './auth/auth-guard';
 import { RoomList } from './Admin/Rooms/rooms';
 import { CapNhatTrangThai } from './Admin/cap-nhat-trang-thai/cap-nhat-trang-thai';
 import {QuanLyDichVu} from './Admin/quan-ly-dich-vu/quan-ly-dich-vu';
-import {QuanLyNhanVien} from './Admin/quan-ly-nhan-vien/quan-ly-nhan-vien';
+import {EmployeeList} from './Admin/quan-ly-nhan-vien/quan-ly-nhan-vien';
 import {DanhSachKhach} from './Admin/danh-sach-khach/danh-sach-khach';
 import {ChuongTrinhGiamGia} from './Admin/chuong-trinh-giam-gia/chuong-trinh-giam-gia';
 import {HangThanhVien} from './Admin/hang-thanh-vien/hang-thanh-vien';
@@ -46,7 +46,7 @@ export const routes: Routes = [
       },
       {
         path: 'quan-ly-nhan-vien',
-        component: QuanLyNhanVien
+        component: EmployeeList
       },
       {
         path: 'danh-sach-khach',
