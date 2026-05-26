@@ -1,0 +1,59 @@
+<div class="acct-wrap">
+  <!-- Top nav -->
+  <header class="acct-header">
+    <div class="ah-inner">
+      <a routerLink="/" class="ah-back">
+        <i class="fa-solid fa-arrow-left"></i> Trang chủ
+      </a>
+      <a routerLink="/" class="ah-brand">
+        <div class="ah-logo"><i class="fa-solid fa-leaf"></i></div>
+        <span>CINNAMON</span>
+      </a>
+      <div class="ah-user">
+        <div class="ah-avatar">{{ fullName.charAt(0).toUpperCase() }}</div>
+        <div class="ah-user-info">
+          <span class="ah-rank" *ngIf="rankName">{{ rankName }}</span>
+          <span class="ah-name">{{ fullName }}</span>
+        </div>
+        <button class="ah-logout" (click)="logout()" title="Đăng xuất">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Tab navigation -->
+  <nav class="acct-tabs">
+    <div class="at-inner">
+      <a class="at-tab" routerLink="/tai-khoan/thong-tin" routerLinkActive="active">
+        <i class="fa-solid fa-user"></i>
+        <span>Thông tin</span>
+      </a>
+      <a class="at-tab" routerLink="/tai-khoan/uu-dai" routerLinkActive="active">
+        <i class="fa-solid fa-ticket"></i>
+        <span>Ưu đãi</span>
+      </a>
+      <a class="at-tab" routerLink="/tai-khoan/lich-su" routerLinkActive="active">
+        <i class="fa-solid fa-clock-rotate-left"></i>
+        <span>Lịch sử</span>
+      </a>
+      <a class="at-tab" routerLink="/tai-khoan/hang-thanh-vien" routerLinkActive="active">
+        <i class="fa-solid fa-crown"></i>
+        <span>Hạng thành viên</span>
+      </a>
+      <a class="at-tab" routerLink="/tai-khoan/dat-phong" routerLinkActive="active">
+        <i class="fa-solid fa-calendar-plus"></i>
+        <span>Đặt phòng</span>
+      </a>
+      <a class="at-tab" routerLink="/tai-khoan/dich-vu" routerLinkActive="active">
+        <i class="fa-solid fa-concierge-bell"></i>
+        <span>Dịch vụ</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- Content -->
+  <main class="acct-content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

@@ -1,1 +1,338 @@
-<p>quan-ly-nhan-vien works!</p>
+<div class="thong-ke-container">
+  <div class="the-thong-ke total">
+    <span class="so-luong">{{ totalEmployees }}</span>
+    <span class="nhan">Tổng nhân viên</span>
+  </div>
+
+  <div class="the-thong-ke active">
+    <span class="so-luong">{{ activeEmployees }}</span>
+    <span class="nhan">Đang làm</span>
+  </div>
+
+  <div class="the-thong-ke on-leave">
+    <span class="so-luong">{{ onLeaveEmployees }}</span>
+    <span class="nhan">Nghỉ phép</span>
+  </div>
+
+  <div class="the-thong-ke resigned">
+    <span class="so-luong">{{ resignedEmployees }}</span>
+    <span class="nhan">Đã nghỉ</span>
+  </div>
+</div>
+
+<div class="EmployeeListContainer">
+  <div class="header-section">
+    <h2>Quản Lý Nhân Viên</h2>
+    <button class="btnAdd" (click)="openAdd()">+ Thêm nhân viên</button>
+  </div>
+
+  @if (errorMessage) {
+    <div class="form-message error">
+      {{ errorMessage }}
+    </div>
+  }
+
+  <div class="table-scroll">
+    <table class="modernTable">
+      <thead>
+        <tr>
+        <th>Mã NV</th>
+        <th>Họ tên</th>
+        <th>Chức vụ</th>
+        <th>Lương</th>
+        <th>Ngày vào làm</th>
+        <th>Trạng thái</th>
+        <th>Thao tác</th>
+      </tr>
+      </thead>
+
+      <tbody>
+        @if (loading) {
+          <tr>
+            <td colspan="7" class="empty-text">Đang tải dữ liệu từ API...</td>
+          </tr>
+        } @else {
+          @for (employee of employees; track employee.EmployeeID) {
+            <tr>
+              <td>{{ employee.EmployeeID }}</td>
+              <td><strong>{{ employee.FullName }}</strong></td>
+              <td>{{ getPositionLabel(employee.Position) }}</td>
+              <td class="price-text">{{ formatMoney(employee.Salary) }}</td>
+              <td>{{ formatDate(employee.HireDate) }}</td>
+
+              <td>
+                <span class="badge" [ngClass]="employee.EmployeeStatus">
+                  {{ getStatusLabel(employee.EmployeeStatus) }}
+                </span>
+              </td>
+
+              <td>
+                <div class="action-buttons">
+                  <button class="icon-btn detail" title="Xem và sửa nhân viên" (click)="openDetail(employee)">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                  </button>
+
+                  <button class="icon-btn delete" title="Cho nghỉ việc" (click)="openDelete(employee)">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="empty-text">Chưa có nhân viên nào.</td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+@if (modalType) {
+  <div class="modal-backdrop">
+    <div class="modal-box">
+
+      @if (modalType === 'add') {
+        <h3>Thêm nhân viên mới</h3>
+
+        <div class="form-grid">
+          <label>
+            Tên đăng nhập
+            <input type="text" [(ngModel)]="employeeForm.UserName">
+          </label>
+
+          <label>
+            Mật khẩu
+            <input type="text" [(ngModel)]="employeeForm.Passwords">
+          </label>
+
+          <label>
+            Họ tên
+            <input type="text" [(ngModel)]="employeeForm.FullName">
+          </label>
+
+          <label>
+            Giới tính
+            <select [(ngModel)]="employeeForm.Gender">
+              <option value="">Chọn giới tính</option>
+              <option value="Nam">Nam</option>
+              <option value="Nữ">Nữ</option>
+            </select>
+          </label>
+
+          <label>
+            Ngày sinh
+            <input type="date" [(ngModel)]="employeeForm.BirthDate">
+          </label>
+
+          <label>
+            CCCD
+            <input type="text" [(ngModel)]="employeeForm.IdentityCard">
+          </label>
+
+          <label>
+            Số điện thoại
+            <input type="text" [(ngModel)]="employeeForm.PhoneNumber">
+          </label>
+
+          <label>
+            Địa chỉ
+            <input type="text" [(ngModel)]="employeeForm.Address">
+          </label>
+
+          <label>
+            Vai trò
+            <select [(ngModel)]="employeeForm.Role" (ngModelChange)="syncRoleAndPosition()">
+              @for (role of roles; track role.value) {
+                <option [value]="role.value">{{ role.label }}</option>
+              }
+            </select>
+          </label>
+
+          <label>
+            Chức vụ
+            <select [(ngModel)]="employeeForm.Position">
+              @for (position of positions; track position.value) {
+                <option [value]="position.value">{{ position.label }}</option>
+              }
+            </select>
+          </label>
+
+          <label>
+            Lương
+            <input type="number" [(ngModel)]="employeeForm.Salary">
+          </label>
+
+          <label>
+            Ngày vào làm
+            <input type="date" [(ngModel)]="employeeForm.HireDate">
+          </label>
+
+          <label>
+            Trạng thái
+            <select [(ngModel)]="employeeForm.EmployeeStatus">
+              @for (status of statuses; track status.value) {
+                <option [value]="status.value">{{ status.label }}</option>
+              }
+            </select>
+          </label>
+        </div>
+
+        @if (formMessage) {
+          <div class="form-message">
+            {{ formMessage }}
+          </div>
+        }
+
+        <div class="modal-actions">
+          <button class="btnCancel" (click)="closeModal()">Hủy</button>
+          <button class="btnAdd" (click)="submitAdd()">Thêm nhân viên</button>
+        </div>
+      }
+
+      @if (modalType === 'detail') {
+        <h3>Xem và cập nhật nhân viên {{ selectedEmployee?.FullName }}</h3>
+
+        <div class="tab-buttons">
+          <button [class.active]="activeTab === 'info'" (click)="activeTab = 'info'">
+            Thông tin nhân viên
+          </button>
+
+          <button [class.active]="activeTab === 'edit'" (click)="activeTab = 'edit'">
+            Cập nhật nhân viên
+          </button>
+        </div>
+
+        @if (activeTab === 'info') {
+          <div class="detail-grid">
+            <p><b>Mã nhân viên:</b> {{ selectedEmployee?.EmployeeID }}</p>
+            <p><b>Mã tài khoản:</b> {{ selectedEmployee?.UserID }}</p>
+            <p><b>Tài khoản:</b> {{ selectedEmployee?.UserName }}</p>
+            <p><b>Họ tên:</b> {{ selectedEmployee?.FullName }}</p>
+            <p><b>Giới tính:</b> {{ selectedEmployee?.Gender || 'Không có' }}</p>
+            <p><b>Ngày sinh:</b> {{ formatDate(selectedEmployee?.BirthDate) }}</p>
+            <p><b>CCCD:</b> {{ selectedEmployee?.IdentityCard || 'Không có' }}</p>
+            <p><b>SĐT:</b> {{ selectedEmployee?.PhoneNumber || 'Không có' }}</p>
+            <p><b>Địa chỉ:</b> {{ selectedEmployee?.Address || 'Không có' }}</p>
+            <p><b>Vai trò:</b> {{ getRoleLabel(selectedEmployee?.Roles) }}</p>
+            <p><b>Chức vụ:</b> {{ getPositionLabel(selectedEmployee?.Position) }}</p>
+            <p><b>Lương:</b> {{ formatMoney(selectedEmployee?.Salary) }}</p>
+            <p><b>Ngày vào làm:</b> {{ formatDate(selectedEmployee?.HireDate) }}</p>
+            <p><b>Trạng thái:</b> {{ getStatusLabel(selectedEmployee?.EmployeeStatus) }}</p>
+          </div>
+        }
+
+        @if (activeTab === 'edit') {
+          <div class="booking-box">
+            <h4>Cập nhật thông tin nhân viên</h4>
+
+            <div class="form-grid">
+              <label>
+                Họ tên
+                <input type="text" [(ngModel)]="employeeForm.FullName">
+              </label>
+
+              <label>
+                Giới tính
+                <select [(ngModel)]="employeeForm.Gender">
+                  <option value="">Chọn giới tính</option>
+                  <option value="Nam">Nam</option>
+                  <option value="Nữ">Nữ</option>
+                </select>
+              </label>
+
+              <label>
+                Ngày sinh
+                <input type="date" [(ngModel)]="employeeForm.BirthDate">
+              </label>
+
+              <label>
+                Số điện thoại
+                <input type="text" [(ngModel)]="employeeForm.PhoneNumber">
+              </label>
+
+              <label>
+                Địa chỉ
+                <input type="text" [(ngModel)]="employeeForm.Address">
+              </label>
+
+              <label>
+                Vai trò
+                <select [(ngModel)]="employeeForm.Role" (ngModelChange)="syncRoleAndPosition()">
+                  @for (role of roles; track role.value) {
+                    <option [value]="role.value">{{ role.label }}</option>
+                  }
+                </select>
+              </label>
+
+              <label>
+                Chức vụ
+                <select [(ngModel)]="employeeForm.Position">
+                  @for (position of positions; track position.value) {
+                    <option [value]="position.value">{{ position.label }}</option>
+                  }
+                </select>
+              </label>
+
+              <label>
+                Lương
+                <input type="number" [(ngModel)]="employeeForm.Salary">
+              </label>
+
+              <label>
+                Ngày vào làm
+                <input type="date" [(ngModel)]="employeeForm.HireDate">
+              </label>
+
+              <label>
+                Trạng thái
+                <select [(ngModel)]="employeeForm.EmployeeStatus">
+                  @for (status of statuses; track status.value) {
+                    <option [value]="status.value">{{ status.label }}</option>
+                  }
+                </select>
+              </label>
+            </div>
+
+            @if (formMessage) {
+              <div class="form-message">
+                {{ formMessage }}
+              </div>
+            }
+          </div>
+        }
+
+        <div class="modal-actions">
+          <button class="btnCancel" (click)="closeModal()">Đóng</button>
+
+          @if (activeTab === 'edit') {
+            <button class="btnAdd" (click)="submitEdit()">Lưu thay đổi</button>
+          }
+        </div>
+      }
+
+      @if (modalType === 'delete') {
+        <h3>Xác nhận cho nghỉ việc</h3>
+
+        <p>
+          Bạn có chắc muốn chuyển nhân viên
+          <strong>{{ selectedEmployee?.FullName }}</strong>
+          sang trạng thái <strong>đã nghỉ</strong> không?
+        </p>
+
+        @if (formMessage) {
+          <div class="form-message">
+            {{ formMessage }}
+          </div>
+        }
+
+        <div class="modal-actions">
+          <button class="btnCancel" (click)="closeModal()">Hủy</button>
+          <button class="btnConfirmDelete" (click)="confirmDelete()">Xác nhận</button>
+        </div>
+      }
+
+    </div>
+  </div>
+}

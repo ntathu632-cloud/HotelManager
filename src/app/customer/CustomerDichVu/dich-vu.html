@@ -1,0 +1,108 @@
+<div class="dv-page">
+
+  <!-- ── HEADER ── -->
+  <div class="dv-header">
+    <div class="dv-header-text">
+      <h1 class="dv-title">Dịch vụ khách sạn</h1>
+      <p class="dv-sub">Trải nghiệm trọn vẹn với các dịch vụ cao cấp của Cinnamon Hotel</p>
+    </div>
+    <div class="dv-header-badge">
+      <i class="fa-solid fa-concierge-bell"></i>
+      <span>Hotline: <a href="tel:0385063036">0385 063 036</a></span>
+    </div>
+  </div>
+
+  <!-- ── ACTIVE BOOKING BANNER ── -->
+  <div class="dv-booking-banner active-banner" *ngIf="!checkingBooking && activeBooking">
+    <div class="banner-icon"><i class="fa-solid fa-door-open"></i></div>
+    <div class="banner-text">
+      <strong>Bạn đang check-in tại phòng {{ activeBooking.roomNumber }}</strong>
+      <span>{{ activeBooking.roomType }} &bull; Check-out: {{ activeBooking.expectedCheckOut | date:'dd/MM/yyyy HH:mm' }}</span>
+    </div>
+    <div class="banner-tag"><i class="fa-solid fa-circle-check"></i> Có thể đặt dịch vụ</div>
+  </div>
+
+  <!-- ── NO ACTIVE BOOKING NOTICE ── -->
+  <div class="dv-notice" *ngIf="!checkingBooking && !activeBooking">
+    <i class="fa-solid fa-circle-info"></i>
+    <div>
+      <strong>Chỉ đặt được dịch vụ khi đang check-in</strong>
+      <p>Bạn chưa có phòng đang sử dụng. Vui lòng liên hệ lễ tân hoặc gọi hotline <a href="tel:0385063036">0385 063 036</a> để được hỗ trợ.</p>
+    </div>
+  </div>
+
+  <!-- ── LOADING ── -->
+  <div class="dv-shimmer-grid" *ngIf="loading">
+    <div class="shimmer-card" *ngFor="let i of [1,2,3,4,5,6]"></div>
+  </div>
+
+  <!-- ── EMPTY ── -->
+  <div class="dv-empty" *ngIf="!loading && services.length === 0">
+    <i class="fa-solid fa-box-open"></i>
+    <p>Chưa có dịch vụ nào đang kinh doanh.</p>
+  </div>
+
+  <!-- ── SERVICE GRID ── -->
+  <div class="dv-grid" *ngIf="!loading && services.length > 0">
+    <div class="dv-card" [class.card-orderable]="activeBooking" *ngFor="let svc of services">
+      <div class="dvc-icon-wrap">
+        <i class="fa-solid" [ngClass]="getServiceIcon(svc.ServiceName)"></i>
+      </div>
+      <div class="dvc-body">
+        <h4 class="dvc-name">{{ svc.ServiceName }}</h4>
+        <div class="dvc-footer">
+          <div class="dvc-price-wrap">
+            <span class="dvc-price">{{ formatMoney(svc.Price) }}</span>
+            <span class="dvc-unit" *ngIf="svc.Unit">/ {{ svc.Unit }}</span>
+          </div>
+          <div class="dvc-stock" [class.low-stock]="svc.StockQuantity <= 5">
+            <i class="fa-solid fa-boxes-stacked"></i> Còn {{ svc.StockQuantity }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Action: order form if active booking, else contact label -->
+      <div class="dvc-action" *ngIf="activeBooking; else noBookingAction">
+        <div class="dvc-order-row">
+          <div class="qty-control">
+            <button class="qty-btn" (click)="changeQty(svc.ServiceID, -1)">−</button>
+            <span class="qty-val">{{ getQty(svc.ServiceID) }}</span>
+            <button class="qty-btn" (click)="changeQty(svc.ServiceID, 1)">+</button>
+          </div>
+          <button class="btn-order"
+                  [disabled]="submitting[svc.ServiceID] || svc.StockQuantity === 0"
+                  (click)="order(svc)">
+            <i class="fa-solid" [ngClass]="submitting[svc.ServiceID] ? 'fa-spinner fa-spin' : 'fa-cart-plus'"></i>
+            {{ svc.StockQuantity === 0 ? 'Hết hàng' : 'Đặt ngay' }}
+          </button>
+        </div>
+        <p class="dvc-success" *ngIf="successMsg[svc.ServiceID]">
+          <i class="fa-solid fa-circle-check"></i> {{ successMsg[svc.ServiceID] }}
+        </p>
+        <p class="dvc-error" *ngIf="errorMsg[svc.ServiceID]">
+          <i class="fa-solid fa-triangle-exclamation"></i> {{ errorMsg[svc.ServiceID] }}
+        </p>
+      </div>
+      <ng-template #noBookingAction>
+        <div class="dvc-action">
+          <span class="dvc-soon-tag"><i class="fa-solid fa-phone"></i> Liên hệ lễ tân</span>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+
+  <!-- ── HOTLINE CTA ── -->
+  <div class="dv-cta-bar" *ngIf="!loading">
+    <div class="dv-cta-text">
+      <i class="fa-solid fa-headset"></i>
+      <div>
+        <strong>Cần hỗ trợ thêm?</strong>
+        <p>Lễ tân Cinnamon Hotel luôn sẵn sàng phục vụ bạn 24/7</p>
+      </div>
+    </div>
+    <a href="tel:0385063036" class="dv-cta-btn">
+      <i class="fa-solid fa-phone"></i> Gọi ngay 0385 063 036
+    </a>
+  </div>
+
+</div>

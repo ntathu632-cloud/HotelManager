@@ -1,1 +1,16 @@
-<p>dashboard works!</p>
+<div class="reception-wrapper">
+  <header class="reception-header">
+    <div class="header-left">
+      <span class="header-title">Quản lý khách sạn</span>
+      <span class="header-role">Lễ tân</span>
+    </div>
+    <div class="header-right">
+      <span class="header-name">Xin chào, {{ fullName }}</span>
+      <button class="btn-logout" (click)="logout()">Đăng xuất</button>
+    </div>
+  </header>
+
+  <main class="reception-main">
+    <app-so-do-phong></app-so-do-phong>
+  </main>
+</div>

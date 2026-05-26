@@ -1,0 +1,124 @@
+<div class="portal-wrapper">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-box">
+        <i class="fa-solid fa-leaf"></i>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">CINNAMON</span>
+        <span class="brand-tag">KHÁCH HÀNG</span>
+      </div>
+    </div>
+
+    <div class="user-info">
+      <div class="avatar-large">
+        <i class="fa-regular fa-circle-user"></i>
+      </div>
+      <span class="user-greeting">Xin chào,</span>
+      <span class="user-fullname">{{fullName}}</span>
+    </div>
+
+    <nav class="menu-scroll">
+      <a routerLink="/customer-portal/home" routerLinkActive="active" class="menu-item">
+        <i class="fa-solid fa-house"></i> <span>Trang chủ</span>
+      </a>
+      <a routerLink="/customer-portal/dat-phong" routerLinkActive="active" class="menu-item">
+        <i class="fa-solid fa-calendar-plus"></i> <span>Đặt phòng</span>
+      </a>
+      <a routerLink="/customer-portal/dich-vu" routerLinkActive="active" class="menu-item">
+        <i class="fa-solid fa-concierge-bell"></i> <span>Dịch vụ</span>
+      </a>
+      <a routerLink="/customer-portal/lich-su" routerLinkActive="active" class="menu-item">
+        <i class="fa-solid fa-clock-rotate-left"></i> <span>Lịch sử đặt phòng</span>
+      </a>
+      <a routerLink="/customer-portal/thong-tin" routerLinkActive="active" class="menu-item">
+        <i class="fa-solid fa-id-card"></i> <span>Thông tin cá nhân</span>
+      </a>
+      <a routerLink="/customer-portal/uu-dai" routerLinkActive="active" class="menu-item">
+        <i class="fa-solid fa-ticket"></i> <span>Ưu đãi của tôi</span>
+      </a>
+      <a routerLink="/customer-portal/hang-thanh-vien" routerLinkActive="active" class="menu-item">
+        <i class="fa-solid fa-medal"></i> <span>Hạng thành viên</span>
+      </a>
+
+      <div class="menu-divider"></div>
+
+      <a routerLink="/customer-portal/gioi-thieu" routerLinkActive="active" class="menu-item">
+        <i class="fa-solid fa-circle-info"></i> <span>Giới thiệu</span>
+      </a>
+    </nav>
+
+    <div class="logout-zone">
+      <button class="btn-logout" (click)="logout()">
+        <i class="fa-solid fa-right-from-bracket"></i> Đăng xuất
+      </button>
+    </div>
+  </aside>
+
+  <main class="content">
+    <router-outlet></router-outlet>
+
+    <!-- ─── FOOTER ─── -->
+    <footer class="site-footer">
+      <div class="footer-top">
+
+        <div class="footer-brand">
+          <div class="footer-logo">
+            <div class="footer-logo-box"><i class="fa-solid fa-leaf"></i></div>
+            <div>
+              <span class="footer-brand-name">CINNAMON</span>
+              <span class="footer-brand-sub">HOTEL &amp; RESORT</span>
+            </div>
+          </div>
+          <p class="footer-slogan">Nơi mỗi khoảnh khắc đều trở nên đặc biệt — chúng tôi không chỉ phục vụ, chúng tôi tạo nên kỷ niệm.</p>
+          <div class="footer-socials">
+            <a class="fsoc" href="#" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+            <a class="fsoc" href="#" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a class="fsoc" href="#" title="TripAdvisor"><i class="fa-brands fa-tripadvisor"></i></a>
+            <a class="fsoc" href="#" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4 class="footer-col-title">Khám phá</h4>
+          <ul class="footer-links">
+            <li><a routerLink="/customer-portal/home">Trang chủ</a></li>
+            <li><a routerLink="/customer-portal/dat-phong">Đặt phòng</a></li>
+            <li><a routerLink="/customer-portal/dich-vu">Dịch vụ</a></li>
+            <li><a routerLink="/customer-portal/uu-dai">Ưu đãi</a></li>
+            <li><a routerLink="/customer-portal/gioi-thieu">Giới thiệu</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 class="footer-col-title">Tài khoản</h4>
+          <ul class="footer-links">
+            <li><a routerLink="/customer-portal/thong-tin">Thông tin cá nhân</a></li>
+            <li><a routerLink="/customer-portal/lich-su">Lịch sử đặt phòng</a></li>
+            <li><a routerLink="/customer-portal/hang-thanh-vien">Hạng thành viên</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 class="footer-col-title">Liên hệ</h4>
+          <ul class="footer-contact">
+            <li><i class="fa-solid fa-location-dot"></i> Khu Bãi Trường, TP. Phú Quốc, Kiên Giang</li>
+            <li><i class="fa-solid fa-phone"></i> <a href="tel:0385063036">0385 063 036</a></li>
+            <li><i class="fa-solid fa-envelope"></i> <a href="mailto:contact@cinnamonhotel.vn">contact&#64;cinnamonhotel.vn</a></li>
+            <li><i class="fa-regular fa-clock"></i> Lễ tân 24/7 — Nhận phòng từ 14:00</li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2025 Cinnamon Hotel &amp; Resort. Tất cả quyền được bảo lưu.</span>
+        <span class="footer-bottom-links">
+          <a href="#">Chính sách bảo mật</a>
+          <span class="fb-dot">·</span>
+          <a href="#">Điều khoản sử dụng</a>
+        </span>
+      </div>
+    </footer>
+  </main>
+</div>

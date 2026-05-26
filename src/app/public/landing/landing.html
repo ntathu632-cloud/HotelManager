@@ -1,0 +1,404 @@
+<!-- ══════════════════════════════════════════════════
+   NAVBAR
+══════════════════════════════════════════════════ -->
+<nav class="navbar" [class.navbar-scrolled]="isScrolled">
+  <div class="nav-inner">
+    <a class="nav-brand" (click)="scrollTo('hero')">
+      <div class="nav-logo-box"><i class="fa-solid fa-leaf"></i></div>
+      <div class="nav-brand-text">
+        <span class="nav-brand-name">CINNAMON</span>
+        <span class="nav-brand-sub">Hotel &amp; Resort</span>
+      </div>
+    </a>
+
+    <ul class="nav-links" [class.open]="mobileMenuOpen">
+      <li><a (click)="scrollTo('hero')">Trang chủ</a></li>
+      <li><a (click)="scrollTo('rooms')">Phòng</a></li>
+      <li><a (click)="scrollTo('amenities')">Dịch vụ</a></li>
+      <li><a (click)="scrollTo('about')">Giới thiệu</a></li>
+      <li><a (click)="scrollTo('contact')">Liên hệ</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <!-- Guest -->
+      <ng-container *ngIf="!isLoggedIn">
+        <a routerLink="/login" class="btn-nav-login">Đăng nhập</a>
+        <a routerLink="/login" class="btn-nav-book">
+          <i class="fa-solid fa-calendar-plus"></i> Đặt phòng
+        </a>
+      </ng-container>
+
+      <!-- Logged in -->
+      <ng-container *ngIf="isLoggedIn">
+        <a routerLink="/phong" class="btn-nav-book">
+          <i class="fa-solid fa-calendar-plus"></i> Đặt phòng
+        </a>
+        <div class="nav-user-menu">
+          <button class="nav-user-btn" (click)="toggleDropdown()">
+            <span class="nav-user-avatar">{{ userName.charAt(0).toUpperCase() }}</span>
+            <div class="nav-user-info">
+              <span class="nav-user-rank" *ngIf="userRankName">{{ userRankName }}</span>
+              <span class="nav-user-name">{{ userName }}</span>
+            </div>
+            <i class="fa-solid fa-chevron-down nav-chevron" [class.rotated]="userDropdownOpen"></i>
+          </button>
+          <div class="nav-dropdown" [class.open]="userDropdownOpen" (click)="userDropdownOpen = false">
+            <a class="nav-dd-item" routerLink="/tai-khoan/thong-tin">
+              <i class="fa-solid fa-user"></i> Thông tin cá nhân
+            </a>
+            <a class="nav-dd-item" routerLink="/tai-khoan/uu-dai">
+              <i class="fa-solid fa-ticket"></i> Ưu đãi của tôi
+            </a>
+            <a class="nav-dd-item" routerLink="/tai-khoan/lich-su">
+              <i class="fa-solid fa-clock-rotate-left"></i> Lịch sử đặt phòng
+            </a>
+            <a class="nav-dd-item" routerLink="/tai-khoan/hang-thanh-vien">
+              <i class="fa-solid fa-crown"></i> Hạng thành viên
+            </a>
+            <div class="nav-dd-sep"></div>
+            <button class="nav-dd-item nav-dd-logout" (click)="logout()">
+              <i class="fa-solid fa-right-from-bracket"></i> Đăng xuất
+            </button>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+
+    <button class="hamburger" (click)="mobileMenuOpen = !mobileMenuOpen">
+      <i class="fa-solid" [ngClass]="mobileMenuOpen ? 'fa-xmark' : 'fa-bars'"></i>
+    </button>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════════
+   HERO
+══════════════════════════════════════════════════ -->
+<section class="hero" id="hero">
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <i class="fa-solid fa-star"></i>
+      Khách sạn 5 sao · TP. Phú Quốc, Kiên Giang
+    </div>
+    <h1 class="hero-title">Nơi mỗi khoảnh khắc<br><em>đều trở nên đặc biệt</em></h1>
+    <p class="hero-tagline">Tận hưởng không gian nghỉ dưỡng sang trọng, dịch vụ tận tâm và những tiện ích đỉnh cao tại Cinnamon Hotel.</p>
+
+    <!-- BOOKING BAR -->
+    <div class="booking-bar">
+      <div class="bb-field">
+        <label><i class="fa-regular fa-calendar"></i> Nhận phòng</label>
+        <input type="date" [(ngModel)]="checkInDate" (ngModelChange)="calcNights()" [min]="minDate">
+      </div>
+      <div class="bb-divider"></div>
+      <div class="bb-field">
+        <label><i class="fa-regular fa-calendar-check"></i> Trả phòng</label>
+        <input type="date" [(ngModel)]="checkOutDate" (ngModelChange)="calcNights()" [min]="checkInDate || minDate">
+      </div>
+      <div class="bb-divider"></div>
+      <div class="bb-field">
+        <label><i class="fa-solid fa-person"></i> Số khách</label>
+        <input type="text" inputmode="numeric" pattern="[0-9]*" [ngModel]="guestCount" (ngModelChange)="guestCount = +$event || 1">
+      </div>
+      <button class="btn-search" (click)="searchRooms()">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        Tìm phòng
+      </button>
+    </div>
+  </div>
+
+  <div class="hero-scroll-hint" (click)="scrollTo('rooms')">
+    <span>Khám phá</span>
+    <i class="fa-solid fa-chevron-down"></i>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+   TRUST BAR
+══════════════════════════════════════════════════ -->
+<div class="trust-bar">
+  <div class="trust-item">
+    <i class="fa-solid fa-award"></i>
+    <span>Chứng nhận 5 sao</span>
+  </div>
+  <div class="trust-sep"></div>
+  <div class="trust-item">
+    <i class="fa-solid fa-star"></i>
+    <span>4.9 / 5 trên Booking.com</span>
+  </div>
+  <div class="trust-sep"></div>
+  <div class="trust-item">
+    <i class="fa-solid fa-users"></i>
+    <span>50,000+ khách hài lòng</span>
+  </div>
+  <div class="trust-sep"></div>
+  <div class="trust-item">
+    <i class="fa-regular fa-clock"></i>
+    <span>Lễ tân 24/7</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+   PHÒNG NỔI BẬT
+══════════════════════════════════════════════════ -->
+<section class="page-section" id="rooms">
+  <div class="section-container">
+    <div class="section-header">
+      <span class="section-eyebrow">Phòng &amp; Suite</span>
+      <h2 class="section-title">Chọn không gian<br>hoàn hảo cho bạn</h2>
+      <p class="section-sub">Từ phòng Standard ấm cúng đến Suite sang trọng — mỗi loại phòng đều được thiết kế để mang lại trải nghiệm tốt nhất.</p>
+    </div>
+
+    <!-- loading shimmer -->
+    <div class="rooms-grid" *ngIf="roomsLoading">
+      <div class="room-card-shimmer" *ngFor="let i of [1,2,3]">
+        <div class="shimmer-img"></div>
+        <div class="shimmer-body">
+          <div class="shimmer-line w60"></div>
+          <div class="shimmer-line w90"></div>
+          <div class="shimmer-line w75"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rooms-grid" *ngIf="!roomsLoading">
+      <div class="room-card" *ngFor="let room of rooms">
+        <div class="room-img" [style.background-image]="'url(' + room.img + ')'">
+          <span class="room-badge" *ngIf="room.badge">{{ room.badge }}</span>
+        </div>
+        <div class="room-body">
+          <h3 class="room-name">{{ room.name }}</h3>
+          <p class="room-desc">{{ room.desc }}</p>
+          <ul class="room-features">
+            <li *ngFor="let f of room.features"><i class="fa-solid fa-check"></i> {{ f }}</li>
+          </ul>
+          <!-- Bảng giá Đơn / Đôi -->
+          <div class="room-pricing-table">
+            <div class="rpt-row">
+              <span class="rpt-label"><i class="fa-solid fa-person"></i> Phòng Đơn</span>
+              <span class="rpt-prices">
+                <span class="rpt-night">{{ formatMoney(room.priceNightSingle) }}/đêm</span>
+                <span class="rpt-sep">·</span>
+                <span class="rpt-hour">{{ formatMoney(room.priceHourSingle) }}/giờ</span>
+              </span>
+            </div>
+            <div class="rpt-row">
+              <span class="rpt-label"><i class="fa-solid fa-person-dress"></i><i class="fa-solid fa-person"></i> Phòng Đôi</span>
+              <span class="rpt-prices">
+                <span class="rpt-night">{{ formatMoney(room.priceNightDouble) }}/đêm</span>
+                <span class="rpt-sep">·</span>
+                <span class="rpt-hour">{{ formatMoney(room.priceHourDouble) }}/giờ</span>
+              </span>
+            </div>
+          </div>
+          <div class="room-footer">
+            <button class="btn-book-room" (click)="bookRoom(room.catKey)">Đặt phòng ngay</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+   TIỆN ÍCH & DỊCH VỤ
+══════════════════════════════════════════════════ -->
+<section class="page-section section-warm" id="amenities">
+  <div class="section-container">
+    <div class="section-header">
+      <span class="section-eyebrow">Tiện ích</span>
+      <h2 class="section-title">Tất cả những gì bạn cần,<br>dưới một mái nhà</h2>
+    </div>
+
+    <div class="amenities-grid">
+      <div class="amenity-card" *ngFor="let am of amenities">
+        <div class="am-icon" [ngClass]="am.color">
+          <i class="fa-solid" [ngClass]="am.icon"></i>
+        </div>
+        <span class="am-label">{{ am.label }}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+   ABOUT / GIỚI THIỆU
+══════════════════════════════════════════════════ -->
+<section class="page-section" id="about">
+  <div class="section-container">
+    <div class="about-split">
+      <div class="about-visual">
+        <div class="av-main"></div>
+        <div class="av-sub"></div>
+        <div class="av-badge">
+          <span class="av-badge-num">12+</span>
+          <span class="av-badge-lbl">Năm kinh nghiệm</span>
+        </div>
+      </div>
+      <div class="about-text">
+        <span class="section-eyebrow">Về chúng tôi</span>
+        <h2 class="section-title">Từ tình yêu với<br>sự hiếu khách</h2>
+        <p>Cinnamon Hotel được thành lập với một niềm tin đơn giản: mỗi chuyến đi xứng đáng được tận hưởng trọn vẹn. Ra đời từ năm 2012 tại TP. Phú Quốc, Kiên Giang, chúng tôi mang đến không gian nghỉ dưỡng vừa sang trọng, vừa gần gũi như ngôi nhà thứ hai.</p>
+        <p>Lấy cảm hứng từ hương vị quế — ấm áp, tinh tế và đầy cá tính — Cinnamon Hotel kiến tạo không gian nơi mỗi chi tiết đều được chăm chút từng milimét.</p>
+        <div class="about-stats">
+          <div class="as-item"><span class="as-num">80+</span><span class="as-lbl">Phòng &amp; Suite</span></div>
+          <div class="as-sep"></div>
+          <div class="as-item"><span class="as-num">50K+</span><span class="as-lbl">Lượt khách hài lòng</span></div>
+          <div class="as-sep"></div>
+          <div class="as-item"><span class="as-num">4.9★</span><span class="as-lbl">Điểm đánh giá</span></div>
+        </div>
+        <div class="about-values">
+          <div class="av-pill"><i class="fa-solid fa-heart"></i> Tận tâm</div>
+          <div class="av-pill"><i class="fa-solid fa-leaf"></i> Bền vững</div>
+          <div class="av-pill"><i class="fa-solid fa-gem"></i> Tinh tế</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+   ĐÁNH GIÁ KHÁCH HÀNG
+══════════════════════════════════════════════════ -->
+<section class="page-section section-warm">
+  <div class="section-container">
+    <div class="section-header">
+      <span class="section-eyebrow">Đánh giá</span>
+      <h2 class="section-title">Khách hàng nói gì<br>về chúng tôi</h2>
+    </div>
+
+    <div class="reviews-grid">
+      <div class="review-card" *ngFor="let r of reviews">
+        <div class="rv-stars">
+          <i *ngFor="let s of getRatingArr(r.rating)"
+             class="fa-solid" [ngClass]="s ? 'fa-star' : 'fa-star rv-star-empty'"></i>
+        </div>
+        <p class="rv-text">{{ r.text }}</p>
+        <div class="rv-author">
+          <div class="rv-avatar" [ngClass]="r.color">{{ r.avatar }}</div>
+          <div>
+            <span class="rv-name">{{ r.name }}</span>
+            <span class="rv-date">{{ r.date }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+   CTA BANNER
+══════════════════════════════════════════════════ -->
+<section class="cta-section">
+  <div class="cta-overlay"></div>
+  <div class="cta-content">
+    <span class="cta-eyebrow"><i class="fa-solid fa-sparkles"></i> Ưu đãi đặc biệt</span>
+    <h2 class="cta-title">Sẵn sàng cho<br>kỳ nghỉ hoàn hảo?</h2>
+    <p class="cta-sub">Đặt phòng ngay hôm nay để nhận ưu đãi sớm — miễn phí bữa sáng và late check-out đến 14:00.</p>
+    <div class="cta-btns">
+      <button class="btn-cta-primary" (click)="searchRooms()">
+        <i class="fa-solid fa-calendar-plus"></i> Đặt phòng ngay
+      </button>
+      <a href="tel:0385063036" class="btn-cta-secondary">
+        <i class="fa-solid fa-phone"></i> Gọi hotline
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+   LIÊN HỆ
+══════════════════════════════════════════════════ -->
+<section class="page-section" id="contact">
+  <div class="section-container">
+    <div class="section-header">
+      <span class="section-eyebrow">Liên hệ</span>
+      <h2 class="section-title">Chúng tôi luôn<br>sẵn sàng đón bạn</h2>
+    </div>
+
+    <div class="contact-grid">
+      <div class="contact-card">
+        <div class="cc-icon"><i class="fa-solid fa-location-dot"></i></div>
+        <h4>Địa chỉ</h4>
+        <p>Khu Bãi Trường, Xã Dương Tơ<br>TP. Phú Quốc, Tỉnh Kiên Giang</p>
+      </div>
+      <div class="contact-card">
+        <div class="cc-icon cc-green"><i class="fa-solid fa-phone"></i></div>
+        <h4>Hotline 24/7</h4>
+        <p><a href="tel:0385063036">0385 063 036</a></p>
+        <p style="margin-top:4px; font-size:0.8rem; color:#9A8C84;">Phục vụ cả ngày lẫn đêm</p>
+      </div>
+      <div class="contact-card">
+        <div class="cc-icon cc-blue"><i class="fa-solid fa-envelope"></i></div>
+        <h4>Email</h4>
+        <p><a href="mailto:contact@cinnamonhotel.vn">contact&#64;cinnamonhotel.vn</a></p>
+      </div>
+      <div class="contact-card">
+        <div class="cc-icon cc-gold"><i class="fa-regular fa-clock"></i></div>
+        <h4>Giờ nhận phòng</h4>
+        <p>Check-in: từ 14:00<br>Check-out: trước 12:00</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+   FOOTER
+══════════════════════════════════════════════════ -->
+<footer class="landing-footer">
+  <div class="lf-top">
+    <div class="lf-brand">
+      <div class="lf-logo">
+        <div class="lf-logo-box"><i class="fa-solid fa-leaf"></i></div>
+        <div>
+          <span class="lf-brand-name">CINNAMON</span>
+          <span class="lf-brand-sub">Hotel &amp; Resort</span>
+        </div>
+      </div>
+      <p class="lf-slogan">Nơi mỗi khoảnh khắc đều trở nên đặc biệt — chúng tôi không chỉ phục vụ, chúng tôi tạo nên kỷ niệm.</p>
+      <div class="lf-socials">
+        <a class="lf-soc" href="#"><i class="fa-brands fa-facebook-f"></i></a>
+        <a class="lf-soc" href="#"><i class="fa-brands fa-instagram"></i></a>
+        <a class="lf-soc" href="#"><i class="fa-brands fa-tiktok"></i></a>
+        <a class="lf-soc" href="#"><i class="fa-brands fa-youtube"></i></a>
+      </div>
+    </div>
+
+    <div class="lf-col">
+      <h4 class="lf-col-title">Khám phá</h4>
+      <ul>
+        <li><a (click)="scrollTo('rooms')">Phòng &amp; Suite</a></li>
+        <li><a (click)="scrollTo('amenities')">Dịch vụ &amp; Tiện ích</a></li>
+        <li><a (click)="scrollTo('about')">Giới thiệu</a></li>
+        <li><a (click)="scrollTo('contact')">Liên hệ</a></li>
+      </ul>
+    </div>
+
+    <div class="lf-col">
+      <h4 class="lf-col-title">Tài khoản</h4>
+      <ul>
+        <li><a routerLink="/login">Đăng nhập</a></li>
+        <li><a routerLink="/login">Đặt phòng trực tuyến</a></li>
+        <li><a routerLink="/login">Xem lịch sử đặt phòng</a></li>
+        <li><a routerLink="/login">Ưu đãi thành viên</a></li>
+      </ul>
+    </div>
+
+    <div class="lf-col">
+      <h4 class="lf-col-title">Liên hệ</h4>
+      <ul class="lf-contact">
+        <li><i class="fa-solid fa-location-dot"></i> Khu Bãi Trường, Xã Dương Tơ, TP. Phú Quốc, Kiên Giang</li>
+        <li><i class="fa-solid fa-phone"></i> <a href="tel:0385063036">0385 063 036</a></li>
+        <li><i class="fa-solid fa-envelope"></i> <a href="mailto:contact@cinnamonhotel.vn">contact&#64;cinnamonhotel.vn</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="lf-bottom">
+    <span>© 2025 Cinnamon Hotel &amp; Resort. Tất cả quyền được bảo lưu.</span>
+    <span class="lf-bottom-links">
+      <a href="#">Chính sách bảo mật</a>
+      <span>·</span>
+      <a href="#">Điều khoản sử dụng</a>
+    </span>
+  </div>
+</footer>

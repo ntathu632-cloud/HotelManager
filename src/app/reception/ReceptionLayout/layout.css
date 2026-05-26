@@ -1,0 +1,199 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:host { display: block; width: 100vw; height: 100vh; overflow: hidden; }
+
+.reception-wrapper {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  background: #FAF7F4;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  overflow: hidden;
+}
+
+.sidebar {
+  width: 260px;
+  height: 100%;
+  background: #F8F4F0;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  border-right: 1px solid #EEE5DE;
+}
+
+.sidebar-logo {
+  height: 80px;
+  padding: 0 25px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  border-bottom: 1px solid #E7DED7;
+}
+
+.logo-box {
+  width: 42px;
+  height: 42px;
+  background: #3D6B5C;
+  color: #FFFFFF;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  box-shadow: 0 8px 18px rgba(61, 107, 92, 0.22);
+}
+
+.brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+
+.brand-name {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  color: #2C4F45;
+  font-size: 1.1rem;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.brand-tag {
+  display: block;
+  color: #7A9E95;
+  font-size: 0.72rem;
+  margin-top: 4px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+}
+
+.menu-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 0;
+  scrollbar-width: none;
+}
+
+.menu-scroll::-webkit-scrollbar { display: none; }
+
+.menu-label {
+  color: #8FA89F;
+  font-size: 0.7rem;
+  font-weight: 700;
+  margin: 25px 0 10px 25px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  padding: 15px 25px;
+  color: #6B8C84;
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: all 0.25s;
+}
+
+.menu-item i { width: 24px; margin-right: 15px; color: #4F7A6E; font-size: 1.1rem; }
+
+.menu-item:hover { background: #E5EFEC; color: #2C4F45; }
+.menu-item:hover i { color: #2C4F45; }
+
+.menu-item.active {
+  background: #3D6B5C;
+  color: #FFFFFF;
+  border-left: 5px solid #A8D4C8;
+  padding-left: 20px;
+}
+
+.menu-item.active i { color: #FFFFFF; }
+
+.logout-zone { padding: 20px; border-top: 1px solid #E0EDE9; }
+
+.btn-logout {
+  width: 100%;
+  padding: 12px;
+  background: #FFFFFF;
+  border: 1.5px solid #4F7A6E;
+  color: #3D6B5C;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: 0.3s;
+  font-family: 'Be Vietnam Pro', sans-serif;
+}
+
+.btn-logout:hover { background: #3D6B5C; color: #FFFFFF; }
+
+.content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: #FAF7F4;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.top-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 30px;
+  height: 80px;
+  background: #FFFDFB;
+  border-bottom: 1px solid #E7DED7;
+}
+
+.header-right { display: flex; align-items: center; gap: 16px; }
+
+.user-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #EDF5F2;
+  padding: 8px 12px;
+  border-radius: 999px;
+}
+
+.user-text { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; }
+.welcome { font-size: 0.7rem; color: #7A9E95; font-weight: 500; }
+.user-name { font-size: 0.9rem; color: #2C4F45; font-weight: 700; }
+
+.avatar-box {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #3D6B5C;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  background: #EDF5F2;
+  border-radius: 12px;
+  width: fit-content;
+  font-family: 'Inter', sans-serif;
+}
+
+.breadcrumb .root { color: #7A9E95; font-size: 0.95rem; font-weight: 500; }
+.separator { font-size: 0.75rem; color: #A8C9C2; }
+.breadcrumb .active-page { color: #2C4F45; font-size: 1rem; font-weight: 700; }
+
+.router-body {
+  flex: 1;
+  padding: 30px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+
+.router-body::-webkit-scrollbar { display: none; }
+

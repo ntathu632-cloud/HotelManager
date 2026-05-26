@@ -1,78 +1,73 @@
-.status-container {
-  padding: 30px;
-  background: #fdfaf7;
-  border-radius: 15px;
-}
-
-.header h2 { color: #5d4037; margin-bottom: 5px; }
-.header p { color: #8d6e63; font-size: 0.9rem; margin-bottom: 25px; }
-
-.status-table {
-  background: white;
+:host {
+  display: block;
   padding: 20px;
-  border-radius: 12px;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+  background: #f7f1ec;
+  min-height: 100vh;
+  color: #4e342e;
 }
 
-table { width: 100%; border-collapse: collapse; }
-th { text-align: left; padding: 15px; color: #a1887f; border-bottom: 2px solid #f5f5f5; }
-td { padding: 15px; border-bottom: 1px solid #f9f9f9; }
+.status-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
 
-/* Dropdown chọn trạng thái */
-.status-select {
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid #efebe9;
+.header {
+  margin-bottom: 22px;
+}
+
+.header h2 {
+  margin: 0 0 6px;
   color: #5d4037;
-  outline: none;
-  background: #fdfaf7;
+  font-weight: 800;
 }
 
-.btn-update {
-  background: #8d6e63;
-  color: white;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: 0.3s;
+.header p {
+  margin: 0;
+  color: #8d6e63;
+  font-size: 0.9rem;
 }
 
-.btn-update:hover { background: #6d4c41; transform: translateY(-2px); }
-
-/* Badge trạng thái (Tận dụng lại CSS cũ của bà) */
-.badge {
-  padding: 5px 12px;
-  border-radius: 20px;
-  font-size: 0.8rem;
-  font-weight: 600;
+.alert-message {
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #f7eee9;
+  color: #6d4c41;
+  font-weight: 700;
 }
-.available { background: #e8f5e9; color: #2e7d32; }
-.occupied { background: #ffebee; color: #c62828; }
-.cleaning { background: #fffde7; color: #f9a825; }
-.booked { background: #e3f2fd; color: #1976d2; }
 
+.loading {
+  padding: 12px 16px;
+  color: #8d6e63;
+  font-style: italic;
+  margin-bottom: 12px;
+}
+
+/* Filter */
 .filter-section {
   margin-bottom: 20px;
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .filter-section span {
-  font-weight: 600;
+  font-weight: 700;
   color: #5d4037;
-  margin-right: 10px;
 }
 
 .filter-section button {
-  padding: 8px 15px;
-  border-radius: 20px;
+  padding: 8px 16px;
+  border-radius: 999px;
   border: 1px solid #8d6e63;
   background: white;
   color: #8d6e63;
   cursor: pointer;
-  transition: all 0.3s;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: all 0.2s;
 }
 
 .filter-section button:hover {
@@ -83,4 +78,116 @@ td { padding: 15px; border-bottom: 1px solid #f9f9f9; }
   background: #8d6e63;
   color: white;
   box-shadow: 0 4px 10px rgba(141, 110, 99, 0.3);
+}
+
+/* Table wrapper */
+.status-table {
+  background: #fffaf7;
+  padding: 22px;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(93, 64, 55, 0.06);
+  overflow-x: auto;
+}
+
+.status-table table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(93, 64, 55, 0.05);
+}
+
+.status-table th {
+  background-color: #efebe9;
+  color: #5d4037;
+  padding: 15px;
+  text-align: left;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.status-table td {
+  padding: 15px;
+  border-bottom: 1px solid #f1e7e2;
+  color: #4e342e;
+  vertical-align: middle;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.status-table tr:hover {
+  background-color: #fffaf7;
+}
+
+.room-no {
+  color: #5d4037;
+}
+
+/* Badges */
+.badge {
+  min-width: 100px;
+  height: 32px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+}
+
+.badge.available { background: #e4f5e7; color: #2e7d32; }
+.badge.occupied  { background: #ffe3e7; color: #c62828; }
+.badge.cleaning  { background: #fff8d8; color: #b88700; }
+.badge.booked    { background: #e1f2ff; color: #1976d2; }
+
+/* Select */
+.status-select {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #e0d2cc;
+  color: #5d4037;
+  background: #fffdfb;
+  outline: none;
+  font-size: 0.9rem;
+}
+
+.status-select:focus {
+  border-color: #8d6e63;
+  box-shadow: 0 0 0 3px rgba(141, 110, 99, 0.12);
+}
+
+/* Update button */
+.btn-update {
+  border: none;
+  padding: 8px 16px;
+  border-radius: 10px;
+  background: #8d6e63;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 0.88rem;
+  transition: 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-update:hover {
+  background: #6d4c41;
+  transform: translateY(-1px);
+}
+
+.empty-text {
+  text-align: center;
+  padding: 26px;
+  color: #8d6e63;
+  font-weight: 700;
+}
+
+@media (max-width: 700px) {
+  :host { padding: 12px; }
+  .status-table { padding: 16px; }
 }

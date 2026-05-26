@@ -1,0 +1,60 @@
+<div class="page-wrapper">
+  <div class="page-header">
+    <h2 class="page-title">Ưu đãi của tôi</h2>
+    <p class="page-sub">Các voucher & khuyến mãi được cá nhân hóa dành riêng cho bạn</p>
+  </div>
+
+  <div class="loading-box" *ngIf="loading">
+    <i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải...
+  </div>
+
+  <div class="error-box" *ngIf="!loading && errorMessage">
+    <i class="fa-solid fa-circle-exclamation"></i> {{errorMessage}}
+  </div>
+
+  <div class="voucher-grid" *ngIf="!loading && vouchers.length > 0">
+    <div class="voucher-card" *ngFor="let v of vouchers">
+
+      <!-- Stripe trái -->
+      <div class="voucher-left">
+        <div class="discount-badge">{{formatDiscount(v)}}</div>
+        <span class="voucher-code">{{v.VoucherCode}}</span>
+      </div>
+
+      <!-- Nội dung phải -->
+      <div class="voucher-right">
+        <div class="voucher-top-row">
+          <h4 class="voucher-name">{{v.VoucherName}}</h4>
+          <button
+            class="btn-copy"
+            [class.copied]="copiedCode === v.VoucherCode"
+            (click)="copyCode(v.VoucherCode)">
+            <i class="fa-solid" [ngClass]="copiedCode === v.VoucherCode ? 'fa-check' : 'fa-copy'"></i>
+            {{copiedCode === v.VoucherCode ? 'Đã sao chép' : 'Sao chép mã'}}
+          </button>
+        </div>
+
+        <div class="voucher-meta">
+          <span class="meta-item" *ngIf="v.MinOrderValue > 0">
+            <i class="fa-solid fa-receipt"></i>
+            Đơn tối thiểu: {{formatMoney(v.MinOrderValue)}}
+          </span>
+          <span class="meta-item">
+            <i class="fa-regular fa-calendar-xmark"></i>
+            Hết hạn: {{formatDate(v.EndDate)}}
+          </span>
+          <span class="meta-item qty" *ngIf="v.Quantity > 0">
+            <i class="fa-solid fa-layer-group"></i>
+            Còn lại: {{v.Quantity - v.UsedCount}} lượt
+          </span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="empty-state" *ngIf="!loading && !errorMessage && vouchers.length === 0">
+    <i class="fa-solid fa-ticket-slash"></i>
+    <p>Bạn chưa có ưu đãi nào phù hợp.</p>
+  </div>
+</div>

@@ -1,1 +1,59 @@
-<p>layout works!</p>
+<div class="reception-wrapper">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-box">
+        <i class="fa-solid fa-hotel"></i>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">CINNAMON</span>
+        <span class="brand-tag">LỄ TÂN</span>
+      </div>
+    </div>
+
+    <nav class="menu-scroll">
+      <div class="nav-group">
+        <p class="menu-label">Vận hành</p>
+        <a routerLink="/reception-dashboard/so-do-phong" routerLinkActive="active" class="menu-item">
+          <i class="fa-solid fa-layer-group"></i> <span>Sơ đồ phòng</span>
+        </a>
+        <a routerLink="/reception-dashboard/dich-vu" routerLinkActive="active" class="menu-item">
+          <i class="fa-solid fa-concierge-bell"></i> <span>Quản lý dịch vụ</span>
+        </a>
+        <a routerLink="/reception-dashboard/danh-sach-khach" routerLinkActive="active" class="menu-item">
+          <i class="fa-solid fa-user-group"></i> <span>Danh sách khách</span>
+        </a>
+      </div>
+    </nav>
+
+    <div class="logout-zone">
+      <button class="btn-logout" (click)="onLogout()">
+        <i class="fa-solid fa-right-from-bracket"></i> Đăng xuất hệ thống
+      </button>
+    </div>
+  </aside>
+
+  <main class="content">
+    <header class="top-header">
+      <div class="breadcrumb">
+        <span class="root">Lễ tân </span>
+        <i class="fa-solid fa-chevron-right separator"></i>
+        <span class="active-page"> {{currentPageName}}</span>
+      </div>
+      <div class="header-right">
+        <div class="user-profile">
+          <div class="user-text">
+            <span class="welcome">Chào mừng,</span>
+            <span class="user-name">{{fullName}}</span>
+          </div>
+          <div class="avatar-box">
+            <i class="fa-regular fa-circle-user"></i>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="router-body">
+      <router-outlet></router-outlet>
+    </section>
+  </main>
+</div>

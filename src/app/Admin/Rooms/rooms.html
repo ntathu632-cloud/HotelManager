@@ -1,65 +1,306 @@
 <div class="thong-ke-container">
-  <div class="the-thong-ke available">
-    <span class="so-luong">{{ rooms.length }}</span>
+  <div class="the-thong-ke total">
+    <span class="so-luong">{{ totalRooms }}</span>
     <span class="nhan">Tổng số phòng</span>
   </div>
+
+  <div class="the-thong-ke available">
+    <span class="so-luong">{{ availableRooms }}</span>
+    <span class="nhan">Còn trống</span>
+  </div>
+
   <div class="the-thong-ke occupied">
-    <span class="so-luong">{{ getCount('Occupied') }}</span>
+    <span class="so-luong">{{ occupiedRooms }}</span>
     <span class="nhan">Đang ở</span>
   </div>
+
   <div class="the-thong-ke cleaning">
-    <span class="so-luong">{{ getCount('Cleaning') }}</span>
+    <span class="so-luong">{{ cleaningRooms }}</span>
     <span class="nhan">Đang dọn</span>
   </div>
+
   <div class="the-thong-ke booked">
-  <span class="so-luong">{{ getCount('Booked') }}</span>
-  <span class="nhan">Đã đặt</span>
-</div>
+    <span class="so-luong">{{ bookedRooms }}</span>
+    <span class="nhan">Đã đặt</span>
+  </div>
 </div>
 
 <div class="RoomListContainer">
   <div class="header-section">
     <h2>Danh Sách Phòng</h2>
-    <button class="btnAdd" (click)="moModalThem()">+ Thêm phòng mới</button>
+    <button class="btnAdd" (click)="openAdd()">+ Thêm phòng mới</button>
   </div>
 
+  @if (errorMessage) {
+    <div class="form-message error">
+      {{ errorMessage }}
+    </div>
+  }
+<div class="table-scroll">
   <table class="modernTable">
     <thead>
       <tr>
         <th>Mã</th>
         <th>Số phòng</th>
-        <th>Loại</th>
+        <th>Tầng</th>
+        <th>Loại phòng</th>
         <th>Trạng thái</th>
-        <th>Giá Giờ (đ)</th>
-        <th>Giá Đêm (đ)</th>
+        <th>Giá giờ</th>
+        <th>Giá đêm</th>
+        <th>Khách / Đặt trước</th>
         <th>Thao tác</th>
       </tr>
     </thead>
+
     <tbody>
-      @for (room of rooms; track room.roomID) {
+      @if (loading) {
         <tr>
-          <td>{{ room.roomID }}</td>
-          <td><strong>{{ room.roomNumber }}</strong></td>
-          <td>{{ room.roomType?.typeName }}</td>
-          <td>
-            <span [class]="'badge ' + room.roomStatus.toLowerCase()">
-              {{ room.roomStatus }}
-            </span>
-          </td>
-          <td class="price-text">{{ room.roomType?.pricePerHour | number }}đ</td>
-          <td class="price-text">{{ room.roomType?.pricePerNight | number }}đ</td>
-          <td>
-            <button class="btnEdit" (click)="suaPhong(room)">
-              <i class="fas fa-edit"></i>
-            </button>
-            <button class="btnDelete" (click)="xoaPhong(room.roomID)">
-              <i class="fas fa-trash"></i>
-            </button>
-          </td>
+          <td colspan="9" class="empty-text">Đang tải dữ liệu từ API...</td>
         </tr>
-      } @empty {
-        <tr><td colspan="6">Đang tải dữ liệu...</td></tr>
+      } @else {
+        @for (room of rooms; track room.RoomID) {
+          <tr>
+            <td>{{ room.RoomID }}</td>
+            <td><strong>{{ room.RoomNumber }}</strong></td>
+            <td>{{ room.Floor }}</td>
+            <td>{{ room.TypeName || 'Chưa có loại' }}</td>
+
+            <td>
+              <span class="badge" [ngClass]="getStatus(room.RoomStatus)">
+                {{ getStatusLabel(room.RoomStatus) }}
+              </span>
+            </td>
+
+            <td class="price-text">{{ room.PricePerHour | number }}đ</td>
+            <td class="price-text">{{ room.PricePerNight | number }}đ</td>
+
+            <td>
+              @if (room.ActiveBooking?.Customer) {
+              <strong>{{ room.ActiveBooking?.Customer?.FullName }}</strong>
+            } @else if (room.ReservedBooking?.Customer) {
+              <strong>{{ room.ReservedBooking?.Customer?.FullName }}</strong>
+            } @else {
+              <span class="muted">Không có</span>
+            }
+            </td>
+
+            <td>
+              <div class="action-buttons">
+  <button class="icon-btn detail" title="Xem và sửa phòng" (click)="openDetail(room)">
+    <i class="fa-solid fa-pen-to-square"></i>
+  </button>
+
+  <button class="icon-btn delete" title="Xóa phòng" (click)="openDelete(room)">
+    <i class="fa-solid fa-trash"></i>
+  </button>
+</div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="9" class="empty-text">Chưa có phòng nào.</td>
+          </tr>
+        }
       }
     </tbody>
   </table>
+  </div>
 </div>
+
+@if (modalType) {
+  <div class="modal-backdrop">
+    <div class="modal-box">
+            @if (modalType === 'add') {
+        <h3>Thêm phòng mới</h3>
+
+        <div class="form-grid">
+          <label>
+            Tầng
+            <select [(ngModel)]="roomForm.Floor">
+              @for (floor of [1,2,3,4,5,6,7,8,9]; track floor) {
+                <option [ngValue]="floor">Tầng {{ floor }}</option>
+              }
+            </select>
+          </label>
+
+          <label>
+            Loại phòng
+            <select [(ngModel)]="roomForm.RoomTypeID" (ngModelChange)="onRoomTypeChange()">
+              @for (type of roomTypes; track type.RoomTypeID) {
+                <option [ngValue]="type.RoomTypeID">
+                  {{ type.TypeName }}
+                </option>
+              }
+            </select>
+          </label>
+
+          <label>
+  Giá theo giờ
+  <input type="number" [(ngModel)]="roomTypeForm.PricePerHour">
+</label>
+
+<label>
+  Giá theo đêm
+  <input type="number" [(ngModel)]="roomTypeForm.PricePerNight">
+</label>
+          <label>
+            Trạng thái
+            <select [(ngModel)]="roomForm.RoomStatus">
+              <option value="available">Còn trống</option>
+              <option value="cleaning">Đang dọn</option>
+              <option value="booked">Đã đặt</option>
+            </select>
+          </label>
+        </div>
+
+        @if (formMessage) {
+          <div class="form-message">
+            {{ formMessage }}
+          </div>
+        }
+
+        <div class="modal-actions">
+          <button class="btnCancel" (click)="closeModal()">Hủy</button>
+          <button class="btnAdd" (click)="submitAdd()">Thêm phòng</button>
+        </div>
+      }
+      @if (modalType === 'detail') {
+        <h3>Xem và cập nhật phòng {{ selectedRoom?.RoomNumber }}</h3>
+
+        <div class="tab-buttons">
+
+          <button [class.active]="activeTab === 'info'" (click)="activeTab = 'info'">
+            Thông tin phòng
+          </button>
+
+          <button [class.active]="activeTab === 'edit'" (click)="activeTab = 'edit'">
+            Cập nhật phòng
+          </button>
+        </div>
+        @if (activeTab === 'info') {
+        <div class="detail-grid">
+          <p><b>Mã phòng:</b> {{ selectedRoom?.RoomID }}</p>
+          <p><b>Số phòng:</b> {{ selectedRoom?.RoomNumber }}</p>
+          <p><b>Tầng:</b> {{ selectedRoom?.Floor }}</p>
+          <p><b>Loại phòng:</b> {{ selectedRoom?.TypeName }}</p>
+          <p><b>Giá giờ:</b> {{ selectedRoom?.PricePerHour | number }}đ</p>
+          <p><b>Giá đêm:</b> {{ selectedRoom?.PricePerNight | number }}đ</p>
+          <p><b>Trạng thái:</b> {{ getStatusLabel(selectedRoom?.RoomStatus) }}</p>
+        </div>
+
+        @if (selectedRoom?.ActiveBooking) {
+          <div class="booking-box active-box">
+            <h4>Khách đang ở</h4>
+
+            <p><b>Mã booking:</b> {{ selectedRoom?.ActiveBooking?.BookingID }}</p>
+            <p><b>Họ tên:</b> {{ selectedRoom?.ActiveBooking?.Customer?.FullName }}</p>
+            <p><b>CCCD:</b> {{ selectedRoom?.ActiveBooking?.Customer?.IdentityCard }}</p>
+            <p><b>SĐT:</b> {{ selectedRoom?.ActiveBooking?.Customer?.PhoneNumber }}</p>
+            <p><b>Giới tính:</b> {{ selectedRoom?.ActiveBooking?.Customer?.Gender || 'Không có' }}</p>
+            <p><b>Quốc tịch:</b> {{ selectedRoom?.ActiveBooking?.Customer?.Nationality || 'Không có' }}</p>
+            <p><b>Email:</b> {{ selectedRoom?.ActiveBooking?.Customer?.Email || 'Không có' }}</p>
+            <p><b>Loại đặt:</b> {{ selectedRoom?.ActiveBooking?.BookingType }}</p>
+            <p><b>Check-in:</b> {{ selectedRoom?.ActiveBooking?.CheckInTime | date:'dd/MM/yyyy HH:mm' }}</p>
+            <p><b>Dự kiến trả:</b> {{ selectedRoom?.ActiveBooking?.ExpectedCheckOutTime | date:'dd/MM/yyyy HH:mm' }}</p>
+            <p><b>Tạm tính:</b> {{ selectedRoom?.ActiveBooking?.TotalRoomPrice | number }}đ</p>
+          </div>
+        }
+
+        @if (selectedRoom?.ReservedBooking) {
+          <div class="booking-box reserved-box">
+            <h4>Thông tin đặt trước</h4>
+
+            <p><b>Mã booking:</b> {{ selectedRoom?.ReservedBooking?.BookingID }}</p>
+            <p><b>Họ tên:</b> {{ selectedRoom?.ReservedBooking?.Customer?.FullName }}</p>
+            <p><b>CCCD:</b> {{ selectedRoom?.ReservedBooking?.Customer?.IdentityCard }}</p>
+            <p><b>SĐT:</b> {{ selectedRoom?.ReservedBooking?.Customer?.PhoneNumber }}</p>
+            <p><b>Email:</b> {{ selectedRoom?.ReservedBooking?.Customer?.Email || 'Không có' }}</p>
+            <p><b>Loại đặt:</b> {{ selectedRoom?.ReservedBooking?.BookingType }}</p>
+            <p><b>Dự kiến nhận:</b> {{ selectedRoom?.ReservedBooking?.ExpectedCheckInTime | date:'dd/MM/yyyy HH:mm' }}</p>
+            <p><b>Dự kiến trả:</b> {{ selectedRoom?.ReservedBooking?.ExpectedCheckOutTime | date:'dd/MM/yyyy HH:mm' }}</p>
+          </div>
+        }
+
+        @if (!selectedRoom?.ActiveBooking && !selectedRoom?.ReservedBooking) {
+          <div class="booking-box empty-booking">
+            Phòng này hiện chưa có khách đang ở hoặc lịch đặt trước.
+          </div>
+        }}
+@if (activeTab === 'edit') {
+        <div class="booking-box">
+  <h4>Cập nhật phòng</h4>
+
+  <div class="form-grid">
+    <label>
+      Loại phòng
+      <select [(ngModel)]="roomForm.RoomTypeID" (ngModelChange)="onRoomTypeChange()">
+        @for (type of roomTypes; track type.RoomTypeID) {
+          <option [ngValue]="type.RoomTypeID">
+            {{ type.TypeName }}
+          </option>
+        }
+      </select>
+    </label>
+    <label>
+  Giá theo giờ
+  <input type="number" [(ngModel)]="roomTypeForm.PricePerHour">
+</label>
+
+<label>
+  Giá theo đêm
+  <input type="number" [(ngModel)]="roomTypeForm.PricePerNight">
+</label>
+    <label>
+      Trạng thái
+      <select [(ngModel)]="roomForm.RoomStatus">
+  @if (roomForm.RoomStatus === 'occupied') {
+    <option value="occupied" disabled>Đang ở</option>
+  }
+
+  @if (roomForm.RoomStatus === 'booked') {
+    <option value="booked" disabled>Đã đặt</option>
+  }
+
+  <option value="available">Còn trống</option>
+  <option value="cleaning">Đang dọn</option>
+</select>
+    </label>
+  </div>
+
+  @if (formMessage) {
+    <div class="form-message">
+      {{ formMessage }}
+    </div>
+  }
+</div>}
+
+        <div class="modal-actions">
+  <button class="btnCancel" (click)="closeModal()">Đóng</button>
+  @if (activeTab === 'edit') {
+  <button class="btnAdd" (click)="submitEdit()">Lưu thay đổi</button>
+}
+</div>
+      }
+                  @if (modalType === 'delete') {
+        <h3>Xác nhận xóa phòng</h3>
+
+        <p>
+          Bạn có chắc muốn xóa phòng
+          <strong>{{ selectedRoom?.RoomNumber }}</strong>
+          không?
+        </p>
+
+        @if (formMessage) {
+          <div class="form-message">
+            {{ formMessage }}
+          </div>
+        }
+
+        <div class="modal-actions">
+          <button class="btnCancel" (click)="closeModal()">Hủy</button>
+          <button class="btnConfirmDelete" (click)="confirmDelete()">Xóa phòng</button>
+        </div>
+      }
+    </div>
+  </div>
+}

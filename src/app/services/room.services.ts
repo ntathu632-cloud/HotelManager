@@ -8,7 +8,7 @@ import { Room } from '../model/model'; // Kiểm tra file model.ts của bà nh�
 })
 export class RoomService {
   constructor(
-    private http: HttpClient,
+    @Inject(HttpClient) private http: HttpClient,
     @Inject('API_URL') private apiUrl: string // Lấy URL API dùng chung
   ) {}
 

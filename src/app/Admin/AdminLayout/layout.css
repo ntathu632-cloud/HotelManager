@@ -1,70 +1,79 @@
-/* 1. IMPORT FONTS */
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Inter:wght@400;600&family=Be+Vietnam+Pro:wght@400;500;700&display=swap');
 
-/* RESET */
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
-:host { display: block; width: 100vw; height: 100vh; }
+:host { display: block; width: 100vw; height: 100vh; overflow: hidden; }
 
-/* LAYOUT CHÍNH: Hiện đại & Tương lai */
+
 .admin-wrapper {
   display: flex;
   width: 100%;
   height: 100vh;
-  background-color: #F8F5F1; /* Thay thành Be cực nhẹ */
-  font-family: 'Be Vietnam Pro', sans-serif; 
+  background-color: #FAF7F4;
+  font-family: 'Be Vietnam Pro', sans-serif;
   overflow: hidden;
 }
 
-/* 2. SIDEBAR: Xanh tím đậm (69, 85, 137) */
+
 .sidebar {
   width: 280px;
   height: 100%;
-  background: #EAE3D9; /* Thay thành Be đậm Wabi-sabi */
+  background: #F8F4F0;
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
-  border-right: 1px solid #D1C4B9; /* Thay thành Be trung tính */
+  border-right: 1px solid #EEE5DE;
 }
 
-/* Logo Area: Nổi bật với Vàng (238, 205, 142) */
+
 .sidebar-logo {
   height: 80px;
   padding: 0 25px;
   display: flex;
   align-items: center;
   gap: 15px;
-  border-bottom: 1px solid #D1C4B9;
+  border-bottom: 1px solid #E7DED7;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  line-height: 1.15;
 }
 
 .logo-box {
   width: 42px;
   height: 42px;
-  background: #5D544F; /* Thay thành Nâu đất đậm */
+  background: #6B4F43;
   color: #FFFFFF;
-  border-radius: 10px;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.3rem;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  box-shadow: 0 8px 18px rgba(107, 79, 67, 0.22);
 }
 
 .brand-name {
   font-family: 'Montserrat', sans-serif;
   font-weight: 700;
-  color: #5D544F; /* Thay thành Nâu đất đậm */
+  color: #4B3A33;
   font-size: 1.1rem;
   letter-spacing: 0.5px;
   text-transform: uppercase;
 }
 
 .brand-tag {
-  color: #8C8279 !important; /* Thay thành Nâu nhạt */
-  font-size: 0.7rem;
+  display: block;
+  color: #9A8C84 !important;
+  font-size: 0.72rem;
+  margin-top: 4px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  white-space: nowrap;
 }
 
-/* 3. MENU NAVIGATION */
+
 .menu-scroll {
   flex: 1;
   overflow-y: auto;
@@ -76,22 +85,22 @@
 .menu-scroll::-webkit-scrollbar { display: none; }
 
 .menu-label {
-  color: #8C8279; /* Thay thành Nâu nhạt */
+  color: #A08F86;
   font-size: 0.7rem;
   font-weight: 700;
   margin: 25px 0 10px 25px;
   text-transform: uppercase;
   letter-spacing: 1.5px;
-  opacity: 0.8;
+  opacity: 0.9;
 }
 
 .menu-item {
   display: flex;
   align-items: center;
   padding: 15px 25px;
-  color: #8C8279; /* Thay thành Nâu nhạt */
+  color: #8C7B72;
   text-decoration: none;
-  font-family: 'Inter', sans-serif; 
+  font-family: 'Inter', sans-serif;
   font-size: 0.95rem;
   font-weight: 500;
   transition: all 0.25s ease;
@@ -100,40 +109,43 @@
 .menu-item i {
   width: 24px;
   margin-right: 15px;
-  color: #5D544F; /* Icon Nâu đất đậm */
+  color: #7B6255;
   font-size: 1.1rem;
 }
 
-.menu-item i:hover{
-  color: white;
+.menu-item:hover {
+  background-color: #ECE3DC;
+  color: #5A4036;
 }
 
-/* HOVER & ACTIVE: Sắc nét & Tương phản */
-.menu-item:hover {
-  background-color: rgba(93, 84, 79, 0.08);
-  color: white;
+.menu-item:hover i {
+  color: #5A4036;
 }
 
 .menu-item.active {
-  background-color: #5D544F; /* Nền Nâu đất đậm */
-  color: #FFFFFF; /* Chữ trắng */
-  border-left: 5px solid #A6968A; /* Thanh biên Hồng be */
-  padding-left: 20px; 
+  background-color: #6B4F43;
+  color: #FFFFFF;
+  border-left: 5px solid #D8BFAA;
+  padding-left: 20px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 
-/* 4. LOGOUT ZONE */
+.menu-item.active i {
+  color: #FFFFFF;
+}
+
 .logout-zone {
   padding: 20px;
-  border-top: 1px solid #D1C4B9;
+  border-top: 1px solid #E7DED7;
 }
 
 .btn-logout {
   width: 100%;
   padding: 12px;
-  background: transparent;
-  border: 1.5px solid #5D544F;
-  color: #5D544F;
-  border-radius: 8px;
+  background: #FFFFFF;
+  border: 1.5px solid #8B6B5C;
+  color: #6B4F43;
+  border-radius: 12px;
   cursor: pointer;
   font-weight: 600;
   display: flex;
@@ -144,16 +156,21 @@
 }
 
 .btn-logout:hover {
-  background: #5D544F;
+  background: #6B4F43;
   color: #FFFFFF;
 }
 
-/* 5. CONTENT AREA */
+
 .content {
   flex: 1;
   display: flex;
   flex-direction: column;
-  background: #F8F5F1;
+  background: #FAF7F4;
+}
+
+.content {
+  min-width: 0;
+  overflow: hidden;
 }
 
 .top-header {
@@ -162,12 +179,111 @@
   align-items: center;
   padding: 0 30px;
   height: 80px;
-  background: #FFFFFF;
-  border-bottom: 1px solid #D1C4B9;
+  background: #FFFDFB;
+  border-bottom: 1px solid #E7DED7;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.notification-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #F3ECE5;
+  color: #6B4F43;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.notification-icon i {
+  font-size: 1.05rem;
+}
+
+.badge {
+  width: 8px;
+  height: 8px;
+  background: #C76D5A;
+  border: 2px solid #FFFFFF;
+  border-radius: 50%;
+  position: absolute;
+  top: 8px;
+  right: 9px;
+}
+
+.user-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #F5F0EB;
+  padding: 8px 12px;
+  border-radius: 999px;
+}
+
+.user-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.2;
+}
+
+.welcome {
+  font-size: 0.7rem;
+  color: #8C8279;
+  font-weight: 500;
+}
+
+.user-name {
+  font-size: 0.9rem;
+  color: #5D544F;
+  font-weight: 700;
+}
+
+.avatar-box {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #6B4F43;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar-box i {
+  font-size: 1.15rem;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  background: #F5F0EB;
+  border-radius: 12px;
+  width: fit-content;
+  font-family: 'Inter', sans-serif;
+}
+
+.breadcrumb .root {
+  color: #9A8C84;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.separator {
+  font-size: 0.75rem;
+  color: #B0A49A;
 }
 
 .breadcrumb .active-page {
-  color: #5D544F;
+  color: #4B3A33;
+  font-size: 1rem;
   font-weight: 700;
 }
 
@@ -175,4 +291,21 @@
   flex: 1;
   padding: 30px;
   overflow-y: auto;
+  overflow-x: hidden;
+
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.router-body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
 }

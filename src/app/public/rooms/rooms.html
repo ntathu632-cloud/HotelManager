@@ -1,0 +1,292 @@
+<!-- ═══════════ TOP BAR ═══════════ -->
+<header class="rooms-topbar" *ngIf="!isEmbedded">
+  <div class="rtb-inner">
+    <a routerLink="/" class="rtb-back">
+      <i class="fa-solid fa-arrow-left"></i> Về trang chủ
+    </a>
+    <div class="rtb-brand">
+      <div class="rtb-logo"><i class="fa-solid fa-leaf"></i></div>
+      <span>CINNAMON</span>
+    </div>
+    <span class="rtb-title">Đặt Phòng</span>
+  </div>
+</header>
+
+<!-- ═══════════ SEARCH BAR ═══════════ -->
+<div class="rooms-search-wrap">
+  <div class="rooms-search">
+    <div class="rs-field">
+      <label><i class="fa-regular fa-calendar"></i> Nhận phòng</label>
+      <input type="date" [(ngModel)]="checkIn">
+    </div>
+    <div class="rs-divider"></div>
+    <div class="rs-field">
+      <label><i class="fa-regular fa-calendar-check"></i> Trả phòng</label>
+      <input type="date" [(ngModel)]="checkOut">
+    </div>
+    <div class="rs-divider"></div>
+    <div class="rs-field rs-field-sm">
+      <label><i class="fa-solid fa-person"></i> Khách</label>
+      <input type="number" [(ngModel)]="guests" min="1" max="10">
+    </div>
+    <button class="rs-btn" (click)="loadRooms()">
+      <i class="fa-solid fa-rotate"></i> Cập nhật
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════ MAIN CONTENT ═══════════ -->
+<div class="rooms-body">
+
+  <!-- Filters -->
+  <div class="rooms-filters">
+    <div class="filter-group">
+      <span class="filter-label">Tầng:</span>
+      <button class="f-btn" [class.active]="activeFloor === 'all'" (click)="activeFloor = 'all'">Tất cả</button>
+      <button class="f-btn" *ngFor="let fl of floors"
+              [class.active]="activeFloor == fl"
+              (click)="activeFloor = fl">Tầng {{ fl }}</button>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Loại:</span>
+      <button class="f-btn" [class.active]="filterCat === 'all'"      (click)="filterCat = 'all'">Tất cả</button>
+      <button class="f-btn" [class.active]="filterCat === 'Standard'" (click)="filterCat = 'Standard'">Standard</button>
+      <button class="f-btn" [class.active]="filterCat === 'Superior'" (click)="filterCat = 'Superior'">Superior</button>
+      <button class="f-btn" [class.active]="filterCat === 'Luxury'"   (click)="filterCat = 'Luxury'">Luxury</button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="rooms-loading" *ngIf="loadingRooms">
+    <i class="fa-solid fa-circle-notch fa-spin"></i>
+    <span>Đang tải danh sách phòng...</span>
+  </div>
+
+  <!-- Empty -->
+  <div class="rooms-empty" *ngIf="!loadingRooms && filteredRooms.length === 0">
+    <i class="fa-solid fa-door-open"></i>
+    <p>Không có phòng khả dụng theo bộ lọc hiện tại.</p>
+    <button class="f-btn active" (click)="activeFloor = 'all'; filterCat = 'all'">Xem tất cả</button>
+  </div>
+
+  <!-- Rooms Grid -->
+  <div class="rooms-grid" *ngIf="!loadingRooms && filteredRooms.length > 0">
+    <div class="room-card" [class.room-card--unavailable]="!isAvailable(room)" *ngFor="let room of filteredRooms">
+      <div class="rc-image" [style.background-image]="'url(' + getRoomImage(room.RoomTypeName) + ')'">
+        <span class="rc-floor-badge">Tầng {{ room.Floor }}</span>
+        <span class="rc-type-badge">{{ room.RoomTypeName }}</span>
+        <span class="rc-status-badge" *ngIf="!isAvailable(room)">
+          <i class="fa-solid fa-circle-xmark"></i> {{ getRoomStatusLabel(room) }}
+        </span>
+      </div>
+      <div class="rc-body">
+        <h3 class="rc-number">Phòng {{ room.RoomNumber }}</h3>
+        <p class="rc-desc">{{ getCatDetail(room.RoomTypeName)?.desc }}</p>
+        <div class="rc-area">
+          <i class="fa-solid fa-ruler-combined"></i>
+          {{ getCatDetail(room.RoomTypeName)?.area }}
+        </div>
+        <div class="rc-amenities">
+          <span class="rc-am" *ngFor="let am of getCatDetail(room.RoomTypeName)?.amenities?.slice(0, 3)">
+            <i class="fa-solid fa-check"></i> {{ am }}
+          </span>
+        </div>
+        <div class="rc-prices">
+          <div class="rcp-row">
+            <i class="fa-regular fa-moon"></i>
+            <span>{{ formatMoney(room.PricePerNight) }} / đêm</span>
+          </div>
+          <div class="rcp-row">
+            <i class="fa-regular fa-clock"></i>
+            <span>{{ formatMoney(room.PricePerHour) }} / giờ</span>
+          </div>
+        </div>
+      </div>
+      <div class="rc-footer">
+        <button class="rc-btn-detail" (click)="openDetail(room)">
+          <i class="fa-solid fa-circle-info"></i> Chi tiết
+        </button>
+        <!-- Available: normal book button -->
+        <button class="rc-btn-book" *ngIf="isAvailable(room)" (click)="openBooking(room)">
+          <i class="fa-solid fa-calendar-plus"></i> Đặt ngay
+        </button>
+        <!-- Unavailable: disabled state -->
+        <button class="rc-btn-unavailable" *ngIf="!isAvailable(room)" disabled>
+          <i class="fa-solid fa-ban"></i> {{ getRoomStatusLabel(room) }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ DETAIL MODAL ═══════════ -->
+<div class="modal-overlay" *ngIf="detailRoom" (click)="closeDetail()">
+  <div class="modal-box detail-box" (click)="$event.stopPropagation()">
+    <button class="modal-close" (click)="closeDetail()"><i class="fa-solid fa-xmark"></i></button>
+    <div class="dm-image" [style.background-image]="'url(' + getRoomImage(detailRoom.RoomTypeName) + ')'">
+      <span class="dm-type">{{ detailRoom.RoomTypeName }}</span>
+    </div>
+    <div class="dm-body">
+      <h2 class="dm-title">Phòng {{ detailRoom.RoomNumber }}</h2>
+      <p class="dm-floor"><i class="fa-solid fa-building"></i> Tầng {{ detailRoom.Floor }}</p>
+      <p class="dm-desc">{{ getCatDetail(detailRoom.RoomTypeName)?.desc }}</p>
+      <div class="dm-meta">
+        <div class="dm-meta-item">
+          <i class="fa-solid fa-ruler-combined"></i>
+          <span>{{ getCatDetail(detailRoom.RoomTypeName)?.area }}</span>
+        </div>
+        <div class="dm-meta-item">
+          <i class="fa-regular fa-moon"></i>
+          <span>{{ formatMoney(detailRoom.PricePerNight) }}/đêm</span>
+        </div>
+        <div class="dm-meta-item">
+          <i class="fa-regular fa-clock"></i>
+          <span>{{ formatMoney(detailRoom.PricePerHour) }}/giờ</span>
+        </div>
+      </div>
+      <div class="dm-amenities">
+        <h4>Tiện nghi phòng</h4>
+        <div class="dm-am-grid">
+          <div class="dm-am-item" *ngFor="let am of getCatDetail(detailRoom.RoomTypeName)?.amenities">
+            <i class="fa-solid fa-check"></i> {{ am }}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="dm-footer">
+      <button class="btn-primary" (click)="openBookingFromDetail()">
+        <i class="fa-solid fa-calendar-plus"></i> Đặt phòng này
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ BOOKING MODAL ═══════════ -->
+<div class="modal-overlay" *ngIf="selectedRoom" (click)="closeBooking()">
+  <div class="modal-box booking-box" (click)="$event.stopPropagation()">
+    <button class="modal-close" (click)="closeBooking()"><i class="fa-solid fa-xmark"></i></button>
+
+    <!-- Success state -->
+    <div class="bm-success" *ngIf="bookingSuccess">
+      <i class="fa-solid fa-circle-check"></i>
+      <p>{{ bookingSuccess }}</p>
+      <button class="btn-primary" (click)="closeBooking()">Xong</button>
+    </div>
+
+    <!-- Form state -->
+    <ng-container *ngIf="!bookingSuccess">
+      <!-- Room summary -->
+      <div class="bm-room-banner" [style.background-image]="'url(' + getRoomImage(selectedRoom.RoomTypeName) + ')'">
+        <div class="bm-banner-overlay">
+          <span class="bm-banner-type">{{ selectedRoom.RoomTypeName }}</span>
+          <span class="bm-banner-num">Phòng {{ selectedRoom.RoomNumber }} · Tầng {{ selectedRoom.Floor }}</span>
+        </div>
+      </div>
+
+      <div class="bm-scroll">
+        <!-- Section: Ngày giờ -->
+        <div class="bm-section">
+          <h4 class="bm-sec-title"><i class="fa-regular fa-calendar"></i> Thời gian lưu trú</h4>
+          <div class="bm-type-toggle">
+            <button [class.active]="bookingType === 'overnight'" (click)="bookingType = 'overnight'">
+              <i class="fa-regular fa-moon"></i> Qua đêm
+            </button>
+            <button [class.active]="bookingType === 'hourly'" (click)="bookingType = 'hourly'">
+              <i class="fa-regular fa-clock"></i> Theo giờ
+            </button>
+          </div>
+          <div class="bm-dates">
+            <div class="bm-date-field">
+              <label>Check-in</label>
+              <input type="datetime-local" [(ngModel)]="bookingIn">
+            </div>
+            <div class="bm-date-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+            <div class="bm-date-field">
+              <label>Check-out</label>
+              <input type="datetime-local" [(ngModel)]="bookingOut">
+            </div>
+          </div>
+          <div class="bm-price-summary" *ngIf="estimatedUnits > 0">
+            <span class="bps-units">{{ estimatedUnits }} {{ unitLabel }}</span>
+            <span class="bps-base">{{ formatMoney(basePrice) }}</span>
+            <span class="bps-discount" *ngIf="discountAmount > 0">−{{ formatMoney(discountAmount) }}</span>
+            <span class="bps-total">{{ formatMoney(finalRoomPrice) }}</span>
+          </div>
+        </div>
+
+        <!-- Section: Voucher -->
+        <div class="bm-section">
+          <h4 class="bm-sec-title"><i class="fa-solid fa-ticket"></i> Voucher ưu đãi
+            <span class="bm-sec-count" *ngIf="vouchers.length">({{ vouchers.length }} khả dụng)</span>
+          </h4>
+          <div class="bm-loading-sm" *ngIf="loadingVouchers">
+            <i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải...
+          </div>
+          <div class="bm-empty-sm" *ngIf="!loadingVouchers && vouchers.length === 0">
+            Bạn chưa có voucher khả dụng.
+          </div>
+          <div class="bm-vouchers" *ngIf="!loadingVouchers && vouchers.length > 0">
+            <button class="bm-voucher-btn"
+                    *ngFor="let v of vouchers"
+                    [class.selected]="selectedVoucher?.VoucherCode === v.VoucherCode"
+                    (click)="toggleVoucher(v)">
+              <div class="bv-code">{{ v.VoucherCode }}</div>
+              <div class="bv-discount">{{ formatDiscount(v) }}</div>
+              <div class="bv-exp" *ngIf="v.EndDate">HSD: {{ v.EndDate | date:'dd/MM/yyyy' }}</div>
+              <i class="fa-solid fa-check bv-check" *ngIf="selectedVoucher?.VoucherCode === v.VoucherCode"></i>
+            </button>
+          </div>
+          <div class="bm-voucher-applied" *ngIf="selectedVoucher">
+            <i class="fa-solid fa-circle-check"></i>
+            Đang áp dụng <strong>{{ selectedVoucher.VoucherCode }}</strong>
+            — giảm {{ formatDiscount(selectedVoucher) }}
+          </div>
+        </div>
+
+        <!-- Section: Dịch vụ -->
+        <div class="bm-section">
+          <h4 class="bm-sec-title"><i class="fa-solid fa-concierge-bell"></i> Dịch vụ đi kèm
+            <span class="bm-sec-note">(nhân viên liên hệ xác nhận)</span>
+          </h4>
+          <div class="bm-loading-sm" *ngIf="loadingServices">
+            <i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải...
+          </div>
+          <div class="bm-services" *ngIf="!loadingServices">
+            <div class="bm-svc-row" *ngFor="let svc of services">
+              <label class="bm-svc-check">
+                <input type="checkbox"
+                       [checked]="isServiceSelected(svc.ServiceID)"
+                       (change)="toggleService(svc)">
+                <span class="bsc-name">{{ svc.ServiceName }}</span>
+                <span class="bsc-price">{{ formatMoney(svc.Price) }}/{{ svc.Unit }}</span>
+              </label>
+              <div class="bm-qty" *ngIf="isServiceSelected(svc.ServiceID)">
+                <button (click)="adjustQty(svc.ServiceID, -1)">−</button>
+                <span>{{ getServiceQty(svc.ServiceID) }}</span>
+                <button (click)="adjustQty(svc.ServiceID, 1)">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="bm-svc-total" *ngIf="servicesTotal > 0">
+            Dịch vụ: +{{ formatMoney(servicesTotal) }}
+          </div>
+        </div>
+
+        <!-- Total + Submit -->
+        <div class="bm-footer">
+          <div class="bm-grand-total">
+            <span>Tổng thanh toán</span>
+            <strong>{{ formatMoney(finalRoomPrice + servicesTotal) }}</strong>
+          </div>
+          <div class="bm-error" *ngIf="bookingError">
+            <i class="fa-solid fa-circle-exclamation"></i> {{ bookingError }}
+          </div>
+          <button class="btn-primary btn-submit" (click)="submitBooking()" [disabled]="submitting">
+            <span *ngIf="!submitting"><i class="fa-solid fa-calendar-check"></i> Xác nhận đặt phòng</span>
+            <span *ngIf="submitting"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang xử lý...</span>
+          </button>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</div>
