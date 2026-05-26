@@ -1,0 +1,74 @@
+.reception-wrapper {
+  min-height: 100vh;
+  background: #FAF7F4;
+  font-family: 'Be Vietnam Pro', sans-serif;
+}
+
+.reception-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #FFFDFB;
+  border-bottom: 1px solid #E7DED7;
+  padding: 0 30px;
+  height: 80px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.header-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #4B3A33;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.header-role {
+  background: #F3ECE5;
+  color: #6B4F43;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.header-name {
+  font-size: 0.9rem;
+  color: #5D544F;
+  font-weight: 600;
+}
+
+.btn-logout {
+  background: #FFFFFF;
+  color: #6B4F43;
+  border: 1.5px solid #8B6B5C;
+  padding: 8px 18px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: 0.25s;
+}
+
+.btn-logout:hover {
+  background: #6B4F43;
+  color: #ffffff;
+}
+
+.reception-main {
+  padding: 0;
+}

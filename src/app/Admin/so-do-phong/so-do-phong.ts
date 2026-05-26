@@ -60,6 +60,9 @@ voucherValid: boolean | null = null;
 voucherData: any = null;
 lastCalculatedRoomPrice: number = 0;
 roomDetails: any[] = [];
+addOns: Map<number, number> = new Map();
+checkInAddOns: Map<number, number> = new Map();
+reservedAddOns: Map<number, number> = new Map();
 
   bookingTypes = [
     { value: 'Hour', label: 'Theo giờ' },
@@ -97,10 +100,10 @@ roomDetails: any[] = [];
   private http = inject(HttpClient);
   private cdr = inject(ChangeDetectorRef);
 
-  private readonly roomApi = 'http://localhost:8080/api/Room';
-  private readonly bookingApi = 'http://localhost:8080/api/Booking';
-  private readonly serviceApi = 'http://localhost:8080/api/Service';
-  private readonly orderServiceApi = 'http://localhost:8080/api/OrderService';
+  private readonly roomApi = 'http://ntathu.runasp.net/api/Room';
+  private readonly bookingApi = 'http://ntathu.runasp.net/api/Booking';
+  private readonly serviceApi = 'http://ntathu.runasp.net/api/Service';
+  private readonly orderServiceApi = 'http://ntathu.runasp.net/api/OrderService';
 
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
@@ -255,6 +258,7 @@ this.voucherData = null;
       BookingType: 'Hour',
       ExpectedCheckOutTime: ''
     };
+    this.checkInAddOns = new Map();
   }
 
   resetBookingForm() {
@@ -271,6 +275,7 @@ this.voucherData = null;
     ExpectedCheckInTime: '',
     ExpectedCheckOutTime: ''
   };
+  this.addOns = new Map();
 }
 
   resetServiceForm() {
@@ -441,40 +446,45 @@ this.voucherData = null;
     }).subscribe({
       next: (res: any) => {
         this.loading = false;
-        this.showMessage(res.message || 'Check-in thành công', 'success');
+        const bookingId = res.BookingID || res.bookingId || null;
+        const roomId    = this.selectedRoom?.RoomID;
 
-const roomId = this.selectedRoom?.RoomID;
+        const finish = () => {
+          this.showMessage(res.message || 'Check-in thành công', 'success');
 
-this.allRooms = this.allRooms.map(room => {
-  if (room.RoomID === roomId) {
-    return {
-      ...room,
-      RoomStatus: 'occupied',
-      ActiveBooking: {
-        BookingID: res.BookingID || res.bookingId || null,
-        CheckInTime: res.CheckInTime || new Date().toISOString(),
-        ExpectedCheckOutTime: this.checkInForm.ExpectedCheckOutTime || null,
-        BookingType: this.checkInForm.BookingType,
-        Customer: {
-          FullName: this.checkInForm.FullName.trim(),
-          IdentityCard: this.checkInForm.IdentityCard.trim(),
-          PhoneNumber: this.checkInForm.PhoneNumber.trim()
+          this.allRooms = this.allRooms.map(room => {
+            if (room.RoomID === roomId) {
+              return {
+                ...room,
+                RoomStatus: 'occupied',
+                ActiveBooking: {
+                  BookingID: bookingId,
+                  CheckInTime: res.CheckInTime || new Date().toISOString(),
+                  ExpectedCheckOutTime: this.checkInForm.ExpectedCheckOutTime || null,
+                  BookingType: this.checkInForm.BookingType,
+                  Customer: {
+                    FullName: this.checkInForm.FullName.trim(),
+                    IdentityCard: this.checkInForm.IdentityCard.trim(),
+                    PhoneNumber: this.checkInForm.PhoneNumber.trim()
+                  }
+                },
+                ReservedBooking: null
+              };
+            }
+            return room;
+          });
+
+          this.availableRooms = this.allRooms.filter(r => r.RoomStatus === 'available');
+          this.closeModal();
+          this.cdr.detectChanges();
+          this.loadRoomData(false);
+        };
+
+        if (bookingId) {
+          this.submitAddOns(bookingId, this.checkInAddOns, finish);
+        } else {
+          finish();
         }
-      },
-      ReservedBooking: null
-    };
-  }
-
-  return room;
-});
-
-this.availableRooms = this.allRooms.filter(room => room.RoomStatus === 'available');
-
-this.closeModal();
-this.cdr.detectChanges();
-
-// Tải lại ngầm để đồng bộ dữ liệu thật từ backend
-this.loadRoomData(false);
       },
       error: (err) => {
         this.loading = false;
@@ -506,6 +516,7 @@ openReservedCheckInForm() {
 
   this.resetPanels();
   this.isEditingCustomer = true;
+  this.reservedAddOns = new Map();
   this.currentPanel = 'reserved-checkin';
 }
 
@@ -549,9 +560,19 @@ openReservedCheckInForm() {
   }).subscribe({
     next: (res: any) => {
       this.loading = false;
-      this.showMessage(res.message || 'Đặt phòng thành công', 'success');
-      this.closeModal();
-      this.loadRoomData(false);
+      const bookingId = res.BookingID || res.bookingId || null;
+
+      const finish = () => {
+        this.showMessage(res.message || 'Đặt phòng thành công', 'success');
+        this.closeModal();
+        this.loadRoomData(false);
+      };
+
+      if (bookingId) {
+        this.submitAddOns(bookingId, this.addOns, finish);
+      } else {
+        finish();
+      }
     },
     error: (err) => {
       this.loading = false;
@@ -560,29 +581,59 @@ openReservedCheckInForm() {
   });
 }
 
-  checkInReserved() {
-    const bookingId = this.getReservedBooking()?.BookingID;
+  updateAndCheckInReserved() {
+    const booking = this.getReservedBooking();
+    const customer = this.getDisplayCustomer();
 
-    if (!bookingId) {
-      this.showMessage('Phòng này không có booking đặt trước', 'error');
+    if (!booking?.BookingID || !customer) {
+      this.showMessage('Không tìm thấy thông tin đặt trước', 'error');
+      return;
+    }
+
+    if (!customer.FullName || !customer.IdentityCard || !customer.PhoneNumber) {
+      this.showMessage('Vui lòng nhập đầy đủ họ tên, CCCD và số điện thoại', 'error');
       return;
     }
 
     this.loading = true;
 
-    this.http.post(`${this.bookingApi}/checkin-reserved/${bookingId}`, {}, {
+    const updateBody = {
+      FullName: customer.FullName,
+      IdentityCard: customer.IdentityCard,
+      PhoneNumber: customer.PhoneNumber,
+      Gender: customer.Gender,
+      BirthDate: customer.BirthDate,
+      Email: customer.Email,
+      Address: customer.Address,
+      Nationality: customer.Nationality
+    };
+
+    this.http.put(`${this.bookingApi}/update-guest-info/${booking.BookingID}`, updateBody, {
       headers: this.getHeaders()
     }).subscribe({
-      next: (res: any) => {
-        this.loading = false;
-        this.showMessage(res.message || 'Check-in khách đặt trước thành công', 'success');
-        this.closeModal();
-        this.loadRoomData(false);
+      next: () => {
+        this.http.post(`${this.bookingApi}/checkin-reserved/${booking.BookingID}`, {}, {
+          headers: this.getHeaders()
+        }).subscribe({
+          next: (res: any) => {
+            this.loading = false;
+            const finish = () => {
+              this.showMessage(res.message || 'Check-in khách đặt trước thành công', 'success');
+              this.closeModal();
+              this.loadRoomData(false);
+            };
+            this.submitAddOns(booking.BookingID, this.reservedAddOns, finish);
+          },
+          error: (err) => {
+            this.loading = false;
+            this.showMessage(err.error?.message || 'Check-in đặt trước thất bại', 'error');
+            this.loadRoomData(false);
+          }
+        });
       },
       error: (err) => {
         this.loading = false;
-        this.showMessage(err.error?.message || 'Check-in đặt trước thất bại', 'error');
-        this.loadRoomData(false);
+        this.showMessage(err.error?.message || 'Cập nhật thông tin khách thất bại', 'error');
       }
     });
   }
@@ -715,11 +766,12 @@ openPayment() {
     this.loading = true;
     // Gọi API để Backend biết là "Đã in", nó sẽ trả về data để hiện lên màn hình in
     // Gửi voucherCode dạng string (đúng format API yêu cầu)
+    const voucherBody = this.voucherValid ? JSON.stringify(this.discountCode) : null;
     this.http.post(
   `${this.bookingApi}/mark-printed/${bookingId}`,
-  this.voucherValid ? this.discountCode : null,
+  voucherBody,
   {
-    headers: this.getHeaders()
+    headers: { ...this.getHeaders(), 'Content-Type': 'application/json' }
   }
 ).subscribe({
       next: (res: any) => {
@@ -1141,7 +1193,7 @@ if (this.voucherData.DiscountType.toLowerCase() === 'amount') {
     return;
   }
 
-  this.http.get(`http://localhost:8080/api/Voucher/check/${this.discountCode}`, {
+  this.http.get(`http://ntathu.runasp.net/api/Voucher/check/${this.discountCode}`, {
     headers: this.getHeaders()
   }).subscribe({
     next: (res: any) => {
@@ -1156,4 +1208,266 @@ this.voucherData = null;
     }
   });
 }
+
+  // ─── Add-on helpers (dịch vụ đi kèm khi đặt trước) ───────────────────────
+
+  getAddOnQty(serviceId: number): number {
+    return this.addOns.get(serviceId) ?? 0;
+  }
+
+  incrementAddOn(serviceId: number): void {
+    this.addOns.set(serviceId, this.getAddOnQty(serviceId) + 1);
+  }
+
+  decrementAddOn(serviceId: number): void {
+    const current = this.getAddOnQty(serviceId);
+    if (current > 0) {
+      this.addOns.set(serviceId, current - 1);
+    }
+  }
+
+  // ─── Price calculation helpers for booking form ───────────────────────────
+
+  getBookingUnitPrice(): number {
+    if (!this.selectedRoom) return 0;
+    return this.bookingForm.BookingType === 'Hour'
+      ? Number(this.selectedRoom.PricePerHour ?? 0)
+      : Number(this.selectedRoom.PricePerNight ?? 0);
+  }
+
+  getBookingDuration(): number {
+    const cin = this.bookingForm.ExpectedCheckInTime;
+    const cout = this.bookingForm.ExpectedCheckOutTime;
+    if (!cin || !cout) return 0;
+
+    const start = new Date(cin).getTime();
+    const end   = new Date(cout).getTime();
+    if (end <= start) return 0;
+
+    const diffMs = end - start;
+
+    if (this.bookingForm.BookingType === 'Hour') {
+      const hours = diffMs / (1000 * 60 * 60);
+      return Math.max(1, Math.ceil(hours));
+    } else {
+      const nights = diffMs / (1000 * 60 * 60 * 24);
+      return Math.max(1, Math.ceil(nights));
+    }
+  }
+
+  getBookingDurationUnit(): string {
+    return this.bookingForm.BookingType === 'Hour' ? 'giờ' : 'đêm';
+  }
+
+  getBookingRoomPrice(): number {
+    return this.getBookingUnitPrice() * this.getBookingDuration();
+  }
+
+  getBookingAddOnTotal(): number {
+    let total = 0;
+    this.addOns.forEach((qty, serviceId) => {
+      if (qty > 0) {
+        const svc = this.services.find(s => s.ServiceID === serviceId);
+        if (svc) total += Number(svc.Price ?? 0) * qty;
+      }
+    });
+    return total;
+  }
+
+  getBookingEstimatedTotal(): number {
+    return this.getBookingRoomPrice() + this.getBookingAddOnTotal();
+  }
+
+  // ─── Add-on helpers cho check-in ──────────────────────────────────────────
+
+  getCheckInAddOnQty(serviceId: number): number {
+    return this.checkInAddOns.get(serviceId) ?? 0;
+  }
+
+  incrementCheckInAddOn(serviceId: number): void {
+    this.checkInAddOns.set(serviceId, this.getCheckInAddOnQty(serviceId) + 1);
+  }
+
+  decrementCheckInAddOn(serviceId: number): void {
+    const current = this.getCheckInAddOnQty(serviceId);
+    if (current > 0) {
+      this.checkInAddOns.set(serviceId, current - 1);
+    }
+  }
+
+  // ─── Price calculation cho check-in form ──────────────────────────────────
+  // Check-in bắt đầu từ lúc này (now), tính đến ExpectedCheckOutTime.
+
+  getCheckInUnitPrice(): number {
+    if (!this.selectedRoom) return 0;
+    return this.checkInForm.BookingType === 'Hour'
+      ? Number(this.selectedRoom.PricePerHour ?? 0)
+      : Number(this.selectedRoom.PricePerNight ?? 0);
+  }
+
+  getCheckInDuration(): number {
+    const cout = this.checkInForm.ExpectedCheckOutTime;
+
+    if (this.checkInForm.BookingType === 'Night' && !cout) {
+      return 1;
+    }
+
+    if (!cout) return 0;
+
+    const now  = Date.now();
+    const end  = new Date(cout).getTime();
+    if (end <= now) return 0;
+
+    const diffMs = end - now;
+
+    if (this.checkInForm.BookingType === 'Hour') {
+      const hours = diffMs / (1000 * 60 * 60);
+      return Math.max(1, Math.ceil(hours));
+    } else {
+      const nowDate = new Date();
+      const endDate = new Date(cout);
+      const startMidnight = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate()).getTime();
+      const endMidnight   = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate()).getTime();
+      const nights = Math.round((endMidnight - startMidnight) / (1000 * 60 * 60 * 24));
+      return Math.max(1, nights);
+    }
+  }
+
+  getCheckInDurationUnit(): string {
+    return this.checkInForm.BookingType === 'Hour' ? 'giờ' : 'đêm';
+  }
+
+  getCheckInRoomPrice(): number {
+    return this.getCheckInUnitPrice() * this.getCheckInDuration();
+  }
+
+  getCheckInAddOnTotal(): number {
+    let total = 0;
+    this.checkInAddOns.forEach((qty, serviceId) => {
+      if (qty > 0) {
+        const svc = this.services.find(s => s.ServiceID === serviceId);
+        if (svc) total += Number(svc.Price ?? 0) * qty;
+      }
+    });
+    return total;
+  }
+
+  getCheckInEstimatedTotal(): number {
+    return this.getCheckInRoomPrice() + this.getCheckInAddOnTotal();
+  }
+
+  // ─── Add-on helpers cho reserved check-in ─────────────────────────────────
+
+  getReservedAddOnQty(serviceId: number): number {
+    return this.reservedAddOns.get(serviceId) ?? 0;
+  }
+
+  incrementReservedAddOn(serviceId: number): void {
+    this.reservedAddOns.set(serviceId, this.getReservedAddOnQty(serviceId) + 1);
+  }
+
+  decrementReservedAddOn(serviceId: number): void {
+    const current = this.getReservedAddOnQty(serviceId);
+    if (current > 0) {
+      this.reservedAddOns.set(serviceId, current - 1);
+    }
+  }
+
+  // ─── Price calculation cho reserved check-in ──────────────────────────────
+  // Check-in bắt đầu từ lúc này (now), tính đến ExpectedCheckOutTime của booking đặt trước.
+
+  getReservedUnitPrice(): number {
+    if (!this.selectedRoom) return 0;
+    const type = this.getReservedBooking()?.BookingType;
+    return type === 'Hour'
+      ? Number(this.selectedRoom.PricePerHour ?? 0)
+      : Number(this.selectedRoom.PricePerNight ?? 0);
+  }
+
+  getReservedDuration(): number {
+    const cout = this.getReservedBooking()?.ExpectedCheckOutTime;
+    const type = this.getReservedBooking()?.BookingType;
+
+    if (type === 'Night' && !cout) return 1;
+    if (!cout) return 0;
+
+    const now = Date.now();
+    const end = new Date(cout).getTime();
+    if (end <= now) return 0;
+
+    const diffMs = end - now;
+
+    if (type === 'Hour') {
+      return Math.max(1, Math.ceil(diffMs / (1000 * 60 * 60)));
+    } else {
+      const nowDate = new Date();
+      const endDate = new Date(cout);
+      const startMidnight = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate()).getTime();
+      const endMidnight   = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate()).getTime();
+      const nights = Math.round((endMidnight - startMidnight) / (1000 * 60 * 60 * 24));
+      return Math.max(1, nights);
+    }
+  }
+
+  getReservedDurationUnit(): string {
+    return this.getReservedBooking()?.BookingType === 'Hour' ? 'giờ' : 'đêm';
+  }
+
+  getReservedRoomPrice(): number {
+    return this.getReservedUnitPrice() * this.getReservedDuration();
+  }
+
+  getReservedAddOnTotal(): number {
+    let total = 0;
+    this.reservedAddOns.forEach((qty, serviceId) => {
+      if (qty > 0) {
+        const svc = this.services.find(s => s.ServiceID === serviceId);
+        if (svc) total += Number(svc.Price ?? 0) * qty;
+      }
+    });
+    return total;
+  }
+
+  getReservedEstimatedTotal(): number {
+    return this.getReservedRoomPrice() + this.getReservedAddOnTotal();
+  }
+
+  // ─── Gửi add-ons lên API sau khi có BookingID ─────────────────────────────
+  // Gọi sau checkIn() hoặc createBooking() thành công.
+  // Tất cả requests được bắn song song; onComplete() được gọi khi tất cả xong.
+  private submitAddOns(
+    bookingId: number,
+    addOnsMap: Map<number, number>,
+    onComplete: () => void
+  ): void {
+    const items: { ServiceID: number; Quantity: number }[] = [];
+    addOnsMap.forEach((qty, serviceId) => {
+      if (qty > 0) items.push({ ServiceID: serviceId, Quantity: qty });
+    });
+
+    if (items.length === 0) {
+      onComplete();
+      return;
+    }
+
+    let settled = 0;
+    const tryComplete = () => {
+      settled++;
+      if (settled === items.length) onComplete();
+    };
+
+    items.forEach(item => {
+      this.http.post(
+        this.orderServiceApi,
+        { BookingID: bookingId, ServiceID: item.ServiceID, Quantity: item.Quantity },
+        { headers: this.getHeaders() }
+      ).subscribe({
+        next: tryComplete,
+        error: (err) => {
+          console.warn('Lỗi đặt dịch vụ đi kèm:', err?.error?.message);
+          tryComplete();
+        }
+      });
+    });
+  }
 }

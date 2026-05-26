@@ -1,19 +1,19 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { Layout } from './layout';
+import { ReceptionLayout } from './layout';
 import { beforeEach, describe, expect, it } from '@jest/globals';
 
-describe('Layout', () => {
-  let component: Layout;
-  let fixture: ComponentFixture<Layout>;
+describe('ReceptionLayout', () => {
+  let component: ReceptionLayout;
+  let fixture: ComponentFixture<ReceptionLayout>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Layout]
+      imports: [ReceptionLayout]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(Layout);
+    fixture = TestBed.createComponent(ReceptionLayout);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

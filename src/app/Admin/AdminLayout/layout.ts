@@ -1,8 +1,9 @@
-import { Component, OnInit, inject, PLATFORM_ID } from '@angular/core'; 
+import { Component, OnInit, inject, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router'; 
+import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-admin-layout',
@@ -15,6 +16,7 @@ import { filter } from 'rxjs/operators';
 export class AdminLayout implements OnInit {
   private router = inject(Router);
   private platformId = inject(PLATFORM_ID);
+  private auth = inject(AuthService);
 
   // SỬA: Đổi tên biến từ userName thành fullName cho khớp với {{fullName}} trong HTML
   fullName: string = ''; 
@@ -53,11 +55,7 @@ export class AdminLayout implements OnInit {
     }
   }
 
-  onLogout() {
-    if (isPlatformBrowser(this.platformId)) {
-      // Xóa sạch để bảo mật khi đăng xuất
-      localStorage.clear(); 
-      this.router.navigate(['/login']);
-    }
+  onLogout(): void {
+    this.auth.logout();
   }
 }

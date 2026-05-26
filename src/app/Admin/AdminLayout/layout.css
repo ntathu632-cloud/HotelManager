@@ -1,18 +1,15 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Inter:wght@400;600&family=Be+Vietnam+Pro:wght@400;500;700&display=swap');
-
-
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
-:host { display: block; width: 100vw; height: 100vh; }
+:host { display: block; width: 100vw; height: 100vh; overflow: hidden; }
 
 
 .admin-wrapper {
   display: flex;
   width: 100%;
   height: 100vh;
-  background-color: #F8F5F1; 
-  font-family: 'Be Vietnam Pro', sans-serif; 
+  background-color: #FAF7F4;
+  font-family: 'Be Vietnam Pro', sans-serif;
   overflow: hidden;
 }
 
@@ -20,11 +17,11 @@
 .sidebar {
   width: 280px;
   height: 100%;
-  background: #EAE3D9; 
+  background: #F8F4F0;
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
-  border-right: 1px solid #D1C4B9; 
+  border-right: 1px solid #EEE5DE;
 }
 
 
@@ -34,7 +31,7 @@
   display: flex;
   align-items: center;
   gap: 15px;
-  border-bottom: 1px solid #D1C4B9;
+  border-bottom: 1px solid #E7DED7;
 }
 
 .brand-text {
@@ -47,20 +44,20 @@
 .logo-box {
   width: 42px;
   height: 42px;
-  background: #5D544F; 
+  background: #6B4F43;
   color: #FFFFFF;
-  border-radius: 10px;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.3rem;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  box-shadow: 0 8px 18px rgba(107, 79, 67, 0.22);
 }
 
 .brand-name {
   font-family: 'Montserrat', sans-serif;
   font-weight: 700;
-  color: #5D544F; 
+  color: #4B3A33;
   font-size: 1.1rem;
   letter-spacing: 0.5px;
   text-transform: uppercase;
@@ -68,7 +65,7 @@
 
 .brand-tag {
   display: block;
-  color: #8C8279 !important;
+  color: #9A8C84 !important;
   font-size: 0.72rem;
   margin-top: 4px;
   font-weight: 600;
@@ -88,22 +85,22 @@
 .menu-scroll::-webkit-scrollbar { display: none; }
 
 .menu-label {
-  color: #8C8279; 
+  color: #A08F86;
   font-size: 0.7rem;
   font-weight: 700;
   margin: 25px 0 10px 25px;
   text-transform: uppercase;
   letter-spacing: 1.5px;
-  opacity: 0.8;
+  opacity: 0.9;
 }
 
 .menu-item {
   display: flex;
   align-items: center;
   padding: 15px 25px;
-  color: #8C8279; 
+  color: #8C7B72;
   text-decoration: none;
-  font-family: 'Inter', sans-serif; 
+  font-family: 'Inter', sans-serif;
   font-size: 0.95rem;
   font-weight: 500;
   transition: all 0.25s ease;
@@ -112,27 +109,25 @@
 .menu-item i {
   width: 24px;
   margin-right: 15px;
-  color: #5D544F; 
+  color: #7B6255;
   font-size: 1.1rem;
 }
 
-
-
-
 .menu-item:hover {
-  background-color:rgba(93, 84, 79, 0.12);
-  color: #5D544F;
+  background-color: #ECE3DC;
+  color: #5A4036;
 }
 
 .menu-item:hover i {
-  color: #5D544F;
+  color: #5A4036;
 }
 
 .menu-item.active {
-  background-color: #5D544F;
+  background-color: #6B4F43;
   color: #FFFFFF;
-  border-left: 5px solid #A6968A;
+  border-left: 5px solid #D8BFAA;
   padding-left: 20px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 
 .menu-item.active i {
@@ -141,16 +136,16 @@
 
 .logout-zone {
   padding: 20px;
-  border-top: 1px solid #D1C4B9;
+  border-top: 1px solid #E7DED7;
 }
 
 .btn-logout {
   width: 100%;
   padding: 12px;
-  background: transparent;
-  border: 1.5px solid #5D544F;
-  color: #5D544F;
-  border-radius: 8px;
+  background: #FFFFFF;
+  border: 1.5px solid #8B6B5C;
+  color: #6B4F43;
+  border-radius: 12px;
   cursor: pointer;
   font-weight: 600;
   display: flex;
@@ -161,7 +156,7 @@
 }
 
 .btn-logout:hover {
-  background: #5D544F;
+  background: #6B4F43;
   color: #FFFFFF;
 }
 
@@ -170,7 +165,7 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  background: #F8F5F1;
+  background: #FAF7F4;
 }
 
 .content {
@@ -184,8 +179,8 @@
   align-items: center;
   padding: 0 30px;
   height: 80px;
-  background: #FFFFFF;
-  border-bottom: 1px solid #D1C4B9;
+  background: #FFFDFB;
+  border-bottom: 1px solid #E7DED7;
 }
 
 .header-right {
@@ -199,7 +194,7 @@
   height: 38px;
   border-radius: 50%;
   background: #F3ECE5;
-  color: #5D544F;
+  color: #6B4F43;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -225,7 +220,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  background: #F8F5F1;
+  background: #F5F0EB;
   padding: 8px 12px;
   border-radius: 999px;
 }
@@ -253,7 +248,7 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: #5D544F;
+  background: #6B4F43;
   color: #FFFFFF;
   display: flex;
   align-items: center;
@@ -269,14 +264,14 @@
   align-items: center;
   gap: 8px;
   padding: 7px 14px;
-  background: #F3ECE5;
+  background: #F5F0EB;
   border-radius: 12px;
   width: fit-content;
   font-family: 'Inter', sans-serif;
 }
 
 .breadcrumb .root {
-  color: #8C8279;
+  color: #9A8C84;
   font-size: 0.95rem;
   font-weight: 500;
 }
@@ -287,7 +282,7 @@
 }
 
 .breadcrumb .active-page {
-  color: #5D544F;
+  color: #4B3A33;
   font-size: 1rem;
   font-weight: 700;
 }

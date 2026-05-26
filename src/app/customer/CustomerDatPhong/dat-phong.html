@@ -1,0 +1,198 @@
+<div class="page-wrapper">
+  <div class="page-header">
+    <h2 class="page-title">Đặt phòng</h2>
+    <p class="page-sub">Chọn phòng trống và đặt lịch ngay hôm nay</p>
+  </div>
+
+  <div class="loading-box" *ngIf="loading">
+    <i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải danh sách phòng...
+  </div>
+
+  <div class="error-box" *ngIf="!loading && errorMessage">
+    <i class="fa-solid fa-circle-exclamation"></i> {{errorMessage}}
+  </div>
+
+  <div class="page-body" *ngIf="!loading && !errorMessage">
+
+    <!-- ── FLOOR FILTER ── -->
+    <div class="floor-bar">
+      <button class="floor-btn" [class.active]="activeFloor === 'all'" (click)="activeFloor='all'">
+        <i class="fa-solid fa-building"></i> Tất cả
+        <span class="floor-count">{{rooms.length}}</span>
+      </button>
+      <button class="floor-btn"
+              *ngFor="let f of floors"
+              [class.active]="activeFloor === f.toString()"
+              (click)="activeFloor = f.toString()">
+        <i class="fa-solid fa-layer-group"></i> Tầng {{f}}
+        <span class="floor-count">{{countByFloor(f)}}</span>
+      </button>
+    </div>
+
+    <!-- ── EMPTY ── -->
+    <div class="empty-state" *ngIf="filteredRooms.length === 0">
+      <i class="fa-solid fa-bed"></i>
+      <p>Không có phòng trống ở tầng này.</p>
+    </div>
+
+    <!-- ── ROOM GRID ── -->
+    <div class="room-grid" *ngIf="filteredRooms.length > 0">
+      <div class="room-card"
+           *ngFor="let r of filteredRooms"
+           [class.selected]="selectedRoom?.RoomID === r.RoomID"
+           (click)="selectRoom(r)">
+
+        <!-- Ảnh phòng -->
+        <div class="room-img" [style.background-image]="'url(' + getRoomImage(r.RoomTypeName) + ')'">
+          <span class="floor-badge">Tầng {{r.Floor}}</span>
+          <div class="room-img-overlay"></div>
+        </div>
+
+        <!-- Nội dung -->
+        <div class="room-info">
+          <div class="room-top-row">
+            <h4 class="room-num">Phòng {{r.RoomNumber}}</h4>
+            <span class="selected-check" *ngIf="selectedRoom?.RoomID === r.RoomID">
+              <i class="fa-solid fa-circle-check"></i>
+            </span>
+          </div>
+          <p class="room-type">{{r.RoomTypeName || 'Phòng tiêu chuẩn'}}</p>
+          <div class="room-prices">
+            <div class="price-row">
+              <span class="price-label"><i class="fa-regular fa-clock"></i> Theo giờ</span>
+              <span class="price-val">{{formatMoney(r.PricePerHour)}}</span>
+            </div>
+            <div class="price-row">
+              <span class="price-label"><i class="fa-solid fa-moon"></i> Qua đêm</span>
+              <span class="price-val">{{formatMoney(r.PricePerNight)}}</span>
+            </div>
+          </div>
+          <button class="btn-select" [class.btn-selected]="selectedRoom?.RoomID === r.RoomID">
+            <i class="fa-solid" [ngClass]="selectedRoom?.RoomID === r.RoomID ? 'fa-circle-check' : 'fa-calendar-plus'"></i>
+            {{selectedRoom?.RoomID === r.RoomID ? 'Đã chọn' : 'Chọn phòng'}}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       MODAL FORM ĐẶT PHÒNG
+  ══════════════════════════════ -->
+  <div class="modal-backdrop" *ngIf="showForm" (click)="closeForm()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <div class="modal-header-left">
+          <div class="modal-room-img" [style.background-image]="'url(' + getRoomImage(selectedRoom?.RoomTypeName) + ')'"></div>
+          <div>
+            <h3>Phòng {{selectedRoom?.RoomNumber}}</h3>
+            <p class="modal-room-type">{{selectedRoom?.RoomTypeName}} — Tầng {{selectedRoom?.Floor}}</p>
+          </div>
+        </div>
+        <button class="btn-close" (click)="closeForm()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="alert-success" *ngIf="successMsg">
+          <i class="fa-solid fa-circle-check"></i> {{successMsg}}
+        </div>
+        <div class="alert-error" *ngIf="errorMsg">
+          <i class="fa-solid fa-circle-exclamation"></i> {{errorMsg}}
+        </div>
+
+        <!-- ── BƯỚC 1: THÔNG TIN KHÁCH ── -->
+        <div class="modal-section-title">
+          <span class="step-badge">1</span> Thông tin khách hàng
+        </div>
+        <div class="customer-info-box" *ngIf="customerInfo">
+          <div class="ci-row">
+            <span class="ci-label">Họ và tên</span>
+            <span class="ci-value">{{customerInfo.FullName}}</span>
+          </div>
+          <div class="ci-row">
+            <span class="ci-label">CCCD / Hộ chiếu</span>
+            <span class="ci-value">{{customerInfo.IdentityCard || '—'}}</span>
+          </div>
+          <div class="ci-row">
+            <span class="ci-label">Số điện thoại</span>
+            <span class="ci-value">{{customerInfo.PhoneNumber || '—'}}</span>
+          </div>
+          <div class="ci-row">
+            <span class="ci-label">Email</span>
+            <span class="ci-value">{{customerInfo.Email || '—'}}</span>
+          </div>
+          <p class="ci-note"><i class="fa-solid fa-circle-info"></i> Thông tin sai? Liên hệ lễ tân để cập nhật.</p>
+        </div>
+
+        <!-- ── BƯỚC 2: THỜI GIAN ── -->
+        <div class="modal-section-title">
+          <span class="step-badge">2</span> Loại đặt & thời gian
+        </div>
+
+        <div class="form-field">
+          <div class="type-toggle">
+            <button class="type-btn" [class.active]="bookingType === 'overnight'" (click)="bookingType='overnight'">
+              <i class="fa-solid fa-moon"></i> Qua đêm
+            </button>
+            <button class="type-btn" [class.active]="bookingType === 'hourly'" (click)="bookingType='hourly'">
+              <i class="fa-regular fa-clock"></i> Theo giờ
+            </button>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label">Check-in</label>
+            <input type="datetime-local" class="form-input" [(ngModel)]="checkIn" [min]="minDateTime" (change)="onCheckInChange()" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Check-out</label>
+            <input type="datetime-local" class="form-input" [(ngModel)]="checkOut" [min]="checkIn || minDateTime" (change)="onCheckOutChange()" />
+          </div>
+        </div>
+
+        <!-- ── BƯỚC 3: THANH TOÁN ── -->
+        <div class="modal-section-title">
+          <span class="step-badge">3</span> Phương thức thanh toán
+        </div>
+
+        <div class="payment-options">
+          <label class="payment-opt" *ngFor="let p of paymentMethods"
+                 [class.active]="paymentMethod === p.value"
+                 (click)="paymentMethod = p.value">
+            <i class="fa-solid" [ngClass]="p.icon"></i>
+            <span>{{p.label}}</span>
+            <span class="pay-check" *ngIf="paymentMethod === p.value">
+              <i class="fa-solid fa-circle-check"></i>
+            </span>
+          </label>
+        </div>
+
+        <!-- ── BƯỚC 4: VOUCHER + GIÁ ── -->
+        <div class="modal-section-title">
+          <span class="step-badge">4</span> Voucher & tổng tiền
+        </div>
+
+        <div class="form-field">
+          <label class="form-label">Mã voucher <span class="optional">(không bắt buộc)</span></label>
+          <input type="text" class="form-input" [(ngModel)]="voucherCode" placeholder="Nhập mã voucher..." />
+        </div>
+
+        <div class="price-preview" *ngIf="estimatedPrice > 0">
+          <div class="pp-left">
+            <i class="fa-solid fa-receipt"></i>
+            <span>Dự tính thanh toán</span>
+          </div>
+          <span class="pp-value">{{formatMoney(estimatedPrice)}}</span>
+        </div>
+
+        <button class="btn-submit" (click)="submit()" [disabled]="submitting">
+          <i class="fa-solid" [ngClass]="submitting ? 'fa-circle-notch fa-spin' : 'fa-calendar-check'"></i>
+          {{submitting ? 'Đang xử lý...' : 'Xác nhận đặt phòng'}}
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>

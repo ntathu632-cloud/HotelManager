@@ -1,1 +1,482 @@
-<p>chuong-trinh-giam-gia works!</p>
+<div class="thong-ke-container">
+  <div class="the-thong-ke total">
+    <span class="so-luong">{{ totalVouchers }}</span>
+    <span class="nhan">Tổng voucher</span>
+  </div>
+
+  <div class="the-thong-ke active">
+    <span class="so-luong">{{ activeVouchers }}</span>
+    <span class="nhan">Đang hoạt động</span>
+  </div>
+
+  <div class="the-thong-ke expired">
+    <span class="so-luong">{{ expiredVouchers }}</span>
+    <span class="nhan">Hết hạn</span>
+  </div>
+
+  <div class="the-thong-ke used-up">
+    <span class="so-luong">{{ usedUpVouchers }}</span>
+    <span class="nhan">Hết lượt</span>
+  </div>
+
+  <div class="the-thong-ke inactive">
+    <span class="so-luong">{{ inactiveVouchers }}</span>
+    <span class="nhan">Đã ngưng</span>
+  </div>
+</div>
+
+<div class="VoucherContainer">
+  <div class="header-section">
+    <h2>Chương Trình Giảm Giá</h2>
+
+    <button class="btnAdd" (click)="openAdd()">
+      <i class="fa-solid fa-plus"></i>
+      Thêm voucher
+    </button>
+  </div>
+
+  @if (errorMessage) {
+    <div class="form-message error">
+      {{ errorMessage }}
+    </div>
+  }
+
+  <div class="table-scroll">
+    <table class="modernTable">
+      <thead>
+        <tr>
+          <th>Mã voucher</th>
+          <th>Tên voucher</th>
+          <th>Giá trị giảm</th>
+          <th>Hiệu lực</th>
+          <th>Trạng thái</th>
+          <th>Thao tác</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @if (loading) {
+          <tr>
+            <td colspan="6" class="empty-text">Đang tải dữ liệu từ API...</td>
+          </tr>
+        } @else {
+          @for (voucher of vouchers; track trackVoucher($index, voucher)) {
+            <tr>
+              <td>
+                <strong>{{ getVoucherCode(voucher) }}</strong>
+              </td>
+
+              <td>
+                {{ getVoucherName(voucher) || 'Chưa có tên' }}
+              </td>
+
+              <td class="price-text">
+                {{ getDiscountLabel(voucher) }}
+              </td>
+
+              <td>
+                <span class="date-range">{{ getDateRange(voucher) }}</span>
+              </td>
+
+              <td>
+                <span class="badge" [ngClass]="getStatusClass(voucher)">
+                  {{ getStatusLabel(voucher) }}
+                </span>
+              </td>
+
+              <td>
+                <div class="action-buttons">
+                  <button class="icon-btn detail" title="Xem chi tiết và cập nhật" (click)="openDetail(voucher)">
+                    <i class="fa-solid fa-circle-info"></i>
+                  </button>
+
+                  <button class="icon-btn delete" title="Ngưng hoạt động voucher" (click)="openDelete(voucher)">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="empty-text">Chưa có voucher nào.</td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+@if (modalType) {
+  <div class="modal-backdrop">
+    <div class="modal-box">
+
+      @if (modalType === 'add') {
+        <h3>Thêm voucher mới</h3>
+
+        <div class="form-grid">
+          <label>
+            Mã voucher
+            <input type="text" [(ngModel)]="voucherForm.voucherCode" placeholder="VD: SALE10">
+          </label>
+
+          <label>
+            Tên voucher
+            <input type="text" [(ngModel)]="voucherForm.voucherName" placeholder="VD: Giảm 10%">
+          </label>
+
+          <label>
+            Loại giảm giá
+            <select [(ngModel)]="voucherForm.discountType">
+              <option value="percent">Giảm theo phần trăm</option>
+              <option value="amount">Giảm số tiền cố định</option>
+            </select>
+          </label>
+
+          <label>
+            Giá trị giảm
+            <input type="number" [(ngModel)]="voucherForm.discountValue">
+          </label>
+
+          <label>
+            Đơn tối thiểu
+            <input type="number" [(ngModel)]="voucherForm.minOrderValue">
+          </label>
+
+          <label>
+            Tổng lượt sử dụng
+            <input type="number" [(ngModel)]="voucherForm.quantity">
+          </label>
+
+          <label>
+            Mỗi người được dùng
+            <input type="number" [(ngModel)]="voucherForm.maxUsePerUser">
+          </label>
+
+          <label>
+            Trạng thái
+            <select [(ngModel)]="voucherForm.isActive">
+              <option [ngValue]="true">Đang hoạt động</option>
+              <option [ngValue]="false">Ngưng hoạt động</option>
+            </select>
+          </label>
+
+          <label>
+            Ngày bắt đầu
+            <input type="datetime-local" [(ngModel)]="voucherForm.startDate">
+          </label>
+
+          <label>
+            Ngày kết thúc
+            <input type="datetime-local" [(ngModel)]="voucherForm.endDate">
+          </label>
+        </div>
+         <div class="booking-box target-box">
+          <h4>Đối tượng áp dụng</h4>
+
+          <div class="form-grid">
+            <label>
+              Loại đối tượng
+              <select [(ngModel)]="targetForm.targetType">
+                <option value="all_customers">Toàn bộ khách hàng</option>
+                <option value="customer">Khách hàng cụ thể</option>
+                <option value="customer_segment">Nhóm khách hàng</option>
+                <option value="all_employees">Toàn bộ nhân viên</option>
+                <option value="employee">Nhân viên cụ thể</option>
+              </select>
+            </label>
+
+            @if (targetForm.targetType === 'customer') {
+              <label>
+                Nhập CustomerID
+                <input type="number" [(ngModel)]="targetForm.customerID" placeholder="VD: 4">
+              </label>
+            }
+
+            @if (targetForm.targetType === 'customer_segment') {
+              <label>
+                Chọn nhóm khách
+                <select [(ngModel)]="targetForm.customerSegment">
+                  <option value="new">Khách mới</option>
+                  <option value="loyal">Khách thân thiết</option>
+                  <option value="vip">Khách VIP</option>
+                </select>
+              </label>
+            }
+
+            @if (targetForm.targetType === 'employee') {
+              <label>
+                Nhập EmployeeID
+                <input type="number" [(ngModel)]="targetForm.employeeID" placeholder="VD: 2">
+              </label>
+            }
+          </div>
+        </div>
+        @if (formMessage) {
+          <div class="form-message">
+            {{ formMessage }}
+          </div>
+        }
+
+        <div class="modal-actions">
+          <button class="btnCancel" (click)="closeModal()">Hủy</button>
+          <button class="btnAdd" (click)="submitAdd()">Thêm voucher</button>
+        </div>
+      }
+
+      @if (modalType === 'detail') {
+        <h3>Chi tiết voucher {{ voucherForm.voucherCode }}</h3>
+
+        <div class="tab-buttons">
+          <button [class.active]="activeTab === 'info'" (click)="activeTab = 'info'">
+            Thông tin chi tiết
+          </button>
+
+          <button [class.active]="activeTab === 'edit'" (click)="activeTab = 'edit'">
+            Cập nhật voucher
+          </button>
+
+          <button [class.active]="activeTab === 'target'" (click)="activeTab = 'target'">
+            Đối tượng áp dụng
+          </button>
+        </div>
+
+        @if (activeTab === 'info') {
+          <div class="detail-grid">
+            <p><b>Mã voucher:</b> {{ voucherForm.voucherCode }}</p>
+            <p><b>Tên voucher:</b> {{ voucherForm.voucherName || 'Chưa có tên' }}</p>
+            <p><b>Loại giảm:</b> {{ voucherForm.discountType }}</p>
+            <p><b>Giá trị:</b>
+  {{
+    voucherForm.discountType?.toLowerCase() === 'percent'
+      ? voucherForm.discountValue + '%'
+      : formatMoney(voucherForm.discountValue)
+  }}
+</p>
+            <p><b>Đơn tối thiểu:</b> {{ formatMoney(voucherForm.minOrderValue) }}</p>
+            <p><b>Tổng lượt:</b> {{ voucherForm.quantity === 0 ? 'Không giới hạn' : voucherForm.quantity }}</p>
+            <p><b>Đã dùng:</b> {{ getUsedCount(selectedVoucher) }}</p>
+            <p><b>Mỗi người:</b> {{ voucherForm.maxUsePerUser }} lần</p>
+            <p><b>Bắt đầu:</b> {{ formatDateTime(voucherForm.startDate) }}</p>
+            <p><b>Kết thúc:</b> {{ formatDateTime(voucherForm.endDate) }}</p>
+            <p><b>Trạng thái:</b> {{ voucherForm.isActive ? 'Đang hoạt động' : 'Ngưng hoạt động' }}</p>
+          </div>
+        }
+
+        @if (activeTab === 'edit') {
+          <div class="booking-box">
+            <h4>Cập nhật chương trình giảm giá</h4>
+
+            <div class="form-grid">
+              <label>
+                Mã voucher
+                <input type="text" [(ngModel)]="voucherForm.voucherCode">
+              </label>
+
+              <label>
+                Tên voucher
+                <input type="text" [(ngModel)]="voucherForm.voucherName">
+              </label>
+
+              <label>
+                Loại giảm giá
+                <select [(ngModel)]="voucherForm.discountType">
+                  <option value="percent">Giảm theo phần trăm</option>
+                  <option value="amount">Giảm số tiền cố định</option>
+                </select>
+              </label>
+
+              <label>
+                Giá trị giảm
+                <input type="number" [(ngModel)]="voucherForm.discountValue">
+              </label>
+
+              <label>
+                Đơn tối thiểu
+                <input type="number" [(ngModel)]="voucherForm.minOrderValue">
+              </label>
+
+              <label>
+                Tổng lượt sử dụng
+                <input type="number" [(ngModel)]="voucherForm.quantity">
+              </label>
+
+              <label>
+                Mỗi người được dùng
+                <input type="number" [(ngModel)]="voucherForm.maxUsePerUser">
+              </label>
+
+              <label>
+                Trạng thái
+                <select [(ngModel)]="voucherForm.isActive">
+                  <option [ngValue]="true">Đang hoạt động</option>
+                  <option [ngValue]="false">Ngưng hoạt động</option>
+                </select>
+              </label>
+
+              <label>
+                Ngày bắt đầu
+                <input type="datetime-local" [(ngModel)]="voucherForm.startDate">
+              </label>
+
+              <label>
+                Ngày kết thúc
+                <input type="datetime-local" [(ngModel)]="voucherForm.endDate">
+              </label>
+            </div>
+
+            @if (formMessage) {
+              <div class="form-message">
+                {{ formMessage }}
+              </div>
+            }
+          </div>
+        }
+
+                @if (activeTab === 'target') {
+          <div class="booking-box target-box">
+            <h4>Đối tượng áp dụng</h4>
+
+            <p class="muted">
+              Chọn nhóm đối tượng được phép sử dụng voucher này.
+            </p>
+
+            <div class="form-grid">
+              <label>
+                Loại đối tượng
+                <select [(ngModel)]="targetForm.targetType">
+                  <option value="all_customers">Toàn bộ khách hàng</option>
+                  <option value="customer">Khách hàng cụ thể</option>
+                  <option value="customer_segment">Nhóm khách hàng</option>
+                  <option value="all_employees">Toàn bộ nhân viên</option>
+                  <option value="employee">Nhân viên cụ thể</option>
+                </select>
+              </label>
+
+                @if (targetForm.targetType === 'customer') {
+                <label>
+                  Nhập CustomerID
+                  <input type="number" [(ngModel)]="targetForm.customerID" placeholder="VD: 4">
+                </label>
+              }
+
+              @if (targetForm.targetType === 'customer_segment') {
+                <label>
+                  Chọn nhóm khách
+                  <select [(ngModel)]="targetForm.customerSegment">
+                    <option value="new">Khách mới</option>
+                    <option value="loyal">Khách thân thiết</option>
+                    <option value="vip">Khách VIP</option>
+                  </select>
+                </label>
+              }
+
+                @if (targetForm.targetType === 'employee') {
+                <label>
+                  Nhập EmployeeID
+                  <input type="number" [(ngModel)]="targetForm.employeeID" placeholder="VD: 2">
+                </label>
+              }
+            </div>
+
+            <div class="modal-actions target-actions">
+              <button class="btnAdd" (click)="addVoucherTarget()">
+                <i class="fa-solid fa-plus"></i>
+                Gán đối tượng
+              </button>
+            </div>
+
+            @if (targetMessage) {
+              <div class="form-message">
+                {{ targetMessage }}
+              </div>
+            }
+
+            <div class="target-result-box">
+              <h4>Danh sách đối tượng đã gán</h4>
+
+              @if (voucherTargets.length === 0) {
+                <div class="empty-target">
+                  Voucher này chưa có đối tượng áp dụng.
+                </div>
+              } @else {
+                <div class="target-table-scroll">
+                  <table class="target-table">
+                    <thead>
+                      <tr>
+                        <th>Loại đối tượng</th>
+                        <th>Chi tiết</th>
+                        <th>Ngày gán</th>
+                        <th>Thao tác</th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      @for (target of voucherTargets; track target.VoucherTargetID ?? target.voucherTargetID) {
+                        <tr>
+                          <td>
+                            <span class="target-chip">
+                              {{ getTargetTypeLabel(target.TargetType ?? target.targetType) }}
+                            </span>
+                          </td>
+
+                          <td>
+                            {{ getTargetDisplayName(target) }}
+                          </td>
+
+                          <td>
+                            {{ formatDateTime(target.CreatedAt ?? target.createdAt) }}
+                          </td>
+
+                          <td>
+                            <button class="icon-btn delete" title="Xóa đối tượng áp dụng" (click)="deleteVoucherTarget(target)">
+                              <i class="fa-solid fa-trash"></i>
+                            </button>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        <div class="modal-actions">
+          <button class="btnCancel" (click)="closeModal()">Đóng</button>
+
+          @if (activeTab === 'edit') {
+            <button class="btnAdd" (click)="submitEdit()">Lưu thay đổi</button>
+          }
+        </div>
+      }
+
+      @if (modalType === 'delete') {
+        <h3>Xác nhận ngưng hoạt động voucher</h3>
+
+        <p>
+          Bạn có chắc muốn ngưng hoạt động voucher
+          <strong>{{ getVoucherCode(selectedVoucher) }}</strong>
+          không?
+        </p>
+
+        <div class="delete-note">
+          Voucher sẽ không bị xóa khỏi hệ thống để tránh mất liên kết với hóa đơn cũ.
+        </div>
+
+        @if (formMessage) {
+          <div class="form-message">
+            {{ formMessage }}
+          </div>
+        }
+
+        <div class="modal-actions">
+          <button class="btnCancel" (click)="closeModal()">Hủy</button>
+          <button class="btnConfirmDelete" (click)="confirmDelete()">Ngưng hoạt động</button>
+        </div>
+      }
+
+    </div>
+  </div>
+}

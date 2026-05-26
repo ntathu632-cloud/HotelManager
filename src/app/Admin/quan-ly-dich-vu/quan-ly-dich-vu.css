@@ -1,12 +1,13 @@
-html,
-body {
-  width: 100%;
-  max-width: 100%;
-  overflow-x: hidden !important;
-}
-
 * {
   box-sizing: border-box;
+}
+
+:host {
+  display: block;
+  padding: 20px;
+  background: #fdfaf7;
+  min-height: 100vh;
+  color: #4e342e;
 }
 
 .status-container {
@@ -375,15 +376,11 @@ td {
 }
 
 
-html,
-body,
 .status-container {
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
 
-html::-webkit-scrollbar,
-body::-webkit-scrollbar,
 .status-container::-webkit-scrollbar {
   display: none;
 }

@@ -1,0 +1,121 @@
+<div class="page-wrapper">
+  <div class="page-header">
+    <h2 class="page-title">Hạng thành viên</h2>
+    <p class="page-sub">Theo dõi hạng hiện tại và lộ trình thăng hạng của bạn</p>
+  </div>
+
+  <div class="loading-box" *ngIf="loading">
+    <i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải...
+  </div>
+
+  <div class="error-box" *ngIf="!loading && errorMessage">
+    <i class="fa-solid fa-circle-exclamation"></i> {{errorMessage}}
+  </div>
+
+  <div class="rank-body" *ngIf="!loading && data">
+
+    <!-- ── CARD RANK HIỆN TẠI ── -->
+    <div class="current-rank-card">
+      <div class="cr-left">
+        <div class="cr-icon">
+          <i class="fa-solid fa-medal"></i>
+        </div>
+        <div>
+          <p class="cr-label">Hạng hiện tại của bạn</p>
+          <h3 class="cr-name">{{data.CurrentRank?.RankName || 'Chưa xếp hạng'}}</h3>
+          <p class="cr-discount" *ngIf="data.CurrentRank?.DiscountPercent > 0">
+            Giảm {{data.CurrentRank.DiscountPercent}}% cho mọi đặt phòng
+          </p>
+        </div>
+      </div>
+      <div class="cr-stats">
+        <div class="cr-stat">
+          <span class="cr-stat-value">{{data.VisitCount}}</span>
+          <span class="cr-stat-label">Lần đặt phòng</span>
+        </div>
+        <div class="cr-stat">
+          <span class="cr-stat-value">{{formatMoney(data.TotalSpent)}}</span>
+          <span class="cr-stat-label">Tổng chi tiêu</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TIẾN ĐỘ LÊN HẠNG TIẾP THEO ── -->
+    <div class="progress-card" *ngIf="data.NextRank">
+      <h4 class="progress-title">
+        <i class="fa-solid fa-arrow-trend-up"></i>
+        Lộ trình đến hạng <strong>{{data.NextRank.RankName}}</strong>
+      </h4>
+      <div class="progress-rows">
+        <div class="progress-row">
+          <div class="prog-info">
+            <span>Số lần đặt phòng</span>
+            <span class="prog-nums">{{data.VisitCount}} / {{data.NextRank.MinVisit}}</span>
+          </div>
+          <div class="prog-bar-wrap">
+            <div class="prog-bar" [style.width.%]="getVisitProgress()"></div>
+          </div>
+        </div>
+        <div class="progress-row" *ngIf="data.NextRank.MinSpent > 0">
+          <div class="prog-info">
+            <span>Tổng chi tiêu</span>
+            <span class="prog-nums">{{formatMoney(data.TotalSpent)}} / {{formatMoney(data.NextRank.MinSpent)}}</span>
+          </div>
+          <div class="prog-bar-wrap">
+            <div class="prog-bar prog-bar-teal" [style.width.%]="getSpentProgress()"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-rank-note" *ngIf="!data.NextRank">
+      <i class="fa-solid fa-crown"></i>
+      Chúc mừng! Bạn đang ở hạng cao nhất.
+    </div>
+
+    <!-- ── BẢNG SO SÁNH CÁC HẠNG ── -->
+    <div class="all-ranks-section">
+      <h4 class="section-label">Tất cả các hạng thành viên</h4>
+      <div class="ranks-grid">
+        <div
+          class="rank-card"
+          *ngFor="let r of data.AllRanks"
+          [class.rank-current]="isCurrentRank(r)"
+          [class.rank-achieved]="isAchieved(r) && !isCurrentRank(r)">
+
+          <div class="rank-card-top">
+            <div class="rank-icon-wrap">
+              <i class="fa-solid fa-medal"></i>
+            </div>
+            <div>
+              <h5 class="rank-card-name">{{r.RankName}}</h5>
+              <span class="rank-badge-current" *ngIf="isCurrentRank(r)">Hạng của bạn</span>
+              <span class="rank-badge-achieved" *ngIf="isAchieved(r) && !isCurrentRank(r)">Đã đạt</span>
+            </div>
+          </div>
+
+          <div class="rank-discount" *ngIf="r.DiscountPercent > 0">
+            <i class="fa-solid fa-percent"></i> Giảm {{r.DiscountPercent}}%
+          </div>
+
+          <div class="rank-conditions">
+            <div class="cond-item">
+              <i class="fa-solid fa-calendar-check"></i>
+              Tối thiểu {{r.MinVisit}} lần đặt phòng
+            </div>
+            <div class="cond-item" *ngIf="r.MinSpent > 0">
+              <i class="fa-solid fa-coins"></i>
+              Chi tiêu từ {{formatMoney(r.MinSpent)}}
+            </div>
+          </div>
+
+          <div class="rank-benefits" *ngIf="r.Benefits">
+            <p class="benefits-label">Quyền lợi:</p>
+            <p class="benefits-text">{{r.Benefits}}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
