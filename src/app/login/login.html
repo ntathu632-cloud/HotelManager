@@ -1,41 +1,67 @@
-<div class="BaoQuanhTrang">
-  <div class="PhanHinhAnh">
-    
+<a routerLink="/" class="btn-home-fixed">
+  <i class="fa-solid fa-arrow-left"></i>
+  <span>Trang chủ</span>
+</a>
+
+<div class="login-wrap">
+  <!-- Left panel -->
+  <div class="login-visual">
+    <div class="lv-brand">
+      <div class="lv-line"></div>
+      <h1 class="lv-name">Cinnamon Hotel</h1>
+      <p class="lv-tagline">Luxury · Comfort · Serenity</p>
+      <div class="lv-line"></div>
+    </div>
   </div>
 
-  <div class="PhanNhapLieu">
-    <div class="TheDangNhap">
-      <div class="DauTrangNhap">
-        <h2 class="TieuDe">Welcome Back</h2>
-        <p class="TieuDePhu">Vui lòng đăng nhập vào tài khoản của bạn</p>
+  <!-- Right panel -->
+  <div class="login-panel">
+    <div class="lp-card">
+      <div class="lp-header">
+        <h2 class="lp-title">Đăng nhập</h2>
+        <p class="lp-sub">Vui lòng đăng nhập vào tài khoản của bạn</p>
       </div>
 
-      <form (ngSubmit)="onSubmit()">
-        <div class="NhomNhapLieu">
-          <label>Username</label>
-          <input type="text" 
-                 name="TaiKhoan" 
+      <form (ngSubmit)="onSubmit()" #loginForm="ngForm">
+        <div class="lp-field">
+          <label for="username">Tên đăng nhập</label>
+          <input id="username" type="text" name="username"
+                 placeholder="Nhập tên đăng nhập"
                  spellcheck="false"
-                 placeholder="Tên đăng nhập của bạn"
                  [(ngModel)]="user.username"
                  required />
         </div>
 
-        <div class="NhomNhapLieu">
-          <label>Password</label>
-          <input type="password" 
-                 name="MatKhau" 
-                 spellcheck="false" 
-                 placeholder="••••••••"
-                [(ngModel)]="user.password"
-                 required />
+        <div class="lp-field">
+          <label for="password">Mật khẩu</label>
+          <div class="pw-wrap">
+            <input id="password"
+                   [type]="showPassword ? 'text' : 'password'"
+                   name="password"
+                   placeholder="••••••••"
+                   [(ngModel)]="user.password"
+                   required />
+            <button type="button" class="pw-toggle" (click)="showPassword = !showPassword" tabindex="-1">
+              <i class="fa-solid" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword"></i>
+            </button>
+          </div>
         </div>
 
-        <button type="submit" class="NutDangNhap">Đăng nhập</button>
+        <div class="lp-error" *ngIf="errorMessage">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          {{ errorMessage }}
+        </div>
 
-        <div class="ChanTrangDangNhap">
+        <button type="submit" class="lp-btn" [disabled]="loading">
+          <span *ngIf="!loading">Đăng nhập</span>
+          <span *ngIf="loading" class="lp-spinner">
+            <i class="fa-solid fa-circle-notch fa-spin"></i> Đang xử lý...
+          </span>
+        </button>
+
+        <div class="lp-footer">
           <span>Bạn chưa có tài khoản?</span>
-          <a href="#" class="LienKetDangKy">Đăng ký ngay</a>
+          <a routerLink="/register" class="lp-link">Đăng ký ngay</a>
         </div>
       </form>
     </div>

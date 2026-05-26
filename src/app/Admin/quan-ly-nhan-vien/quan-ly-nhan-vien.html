@@ -36,30 +36,26 @@
     <table class="modernTable">
       <thead>
         <tr>
-          <th>Mã NV</th>
-          <th>Họ tên</th>
-          <th>Tài khoản</th>
-          <th>Vai trò</th>
-          <th>Chức vụ</th>
-          <th>Lương</th>
-          <th>Ngày vào làm</th>
-          <th>Trạng thái</th>
-          <th>Thao tác</th>
-        </tr>
+        <th>Mã NV</th>
+        <th>Họ tên</th>
+        <th>Chức vụ</th>
+        <th>Lương</th>
+        <th>Ngày vào làm</th>
+        <th>Trạng thái</th>
+        <th>Thao tác</th>
+      </tr>
       </thead>
 
       <tbody>
         @if (loading) {
           <tr>
-            <td colspan="9" class="empty-text">Đang tải dữ liệu từ API...</td>
+            <td colspan="7" class="empty-text">Đang tải dữ liệu từ API...</td>
           </tr>
         } @else {
           @for (employee of employees; track employee.EmployeeID) {
             <tr>
               <td>{{ employee.EmployeeID }}</td>
               <td><strong>{{ employee.FullName }}</strong></td>
-              <td>{{ employee.UserName }}</td>
-              <td>{{ getRoleLabel(employee.Roles) }}</td>
               <td>{{ getPositionLabel(employee.Position) }}</td>
               <td class="price-text">{{ formatMoney(employee.Salary) }}</td>
               <td>{{ formatDate(employee.HireDate) }}</td>
@@ -84,7 +80,7 @@
             </tr>
           } @empty {
             <tr>
-              <td colspan="9" class="empty-text">Chưa có nhân viên nào.</td>
+              <td colspan="7" class="empty-text">Chưa có nhân viên nào.</td>
             </tr>
           }
         }

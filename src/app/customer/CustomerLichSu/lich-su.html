@@ -1,0 +1,223 @@
+<div class="page-wrapper">
+  <div class="page-header">
+    <div class="header-top">
+      <div>
+        <h2 class="page-title">Lịch sử đặt phòng</h2>
+        <p class="page-sub">Xem lại toàn bộ các lần đặt phòng của bạn</p>
+      </div>
+      <span class="total-count" *ngIf="!loading">
+        {{filteredBookings.length}} / {{bookings.length}} đặt phòng
+      </span>
+    </div>
+
+    <div class="filter-bar">
+      <button
+        *ngFor="let f of filters"
+        class="filter-btn"
+        [class.active]="activeFilter === f.key"
+        (click)="setFilter(f.key)">
+        {{f.label}}
+        <span class="filter-count">{{countByStatus(f.key)}}</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="loading-box" *ngIf="loading">
+    <i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải...
+  </div>
+
+  <div class="error-box" *ngIf="!loading && errorMessage">
+    <i class="fa-solid fa-circle-info"></i> {{errorMessage}}
+  </div>
+
+  <div class="booking-list" *ngIf="!loading && !errorMessage && filteredBookings.length > 0">
+    <div class="booking-card" *ngFor="let b of filteredBookings" (click)="openDetail(b.BookingID)">
+      <div class="card-left">
+        <span class="room-number">Phòng {{b.RoomNumber}}</span>
+        <span class="booking-type">{{b.BookingType === 'hourly' ? 'Theo giờ' : 'Qua đêm'}}</span>
+      </div>
+      <div class="card-mid">
+        <div class="date-row">
+          <i class="fa-regular fa-calendar"></i>
+          <span>Check-in: {{formatDate(b.CheckInTime)}}</span>
+        </div>
+        <div class="date-row" *ngIf="b.ActualCheckOutTime">
+          <i class="fa-regular fa-calendar-check"></i>
+          <span>Check-out: {{formatDate(b.ActualCheckOutTime)}}</span>
+        </div>
+      </div>
+      <div class="card-right">
+        <span class="amount">{{formatMoney(b.TotalRoomPrice)}}</span>
+        <span class="status-badge" [ngClass]="getStatusClass(b.StatusRoom)">
+          {{getStatusLabel(b.StatusRoom)}}
+        </span>
+        <span class="detail-hint"><i class="fa-solid fa-chevron-right"></i></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="empty-state" *ngIf="!loading && !errorMessage && filteredBookings.length === 0 && bookings.length > 0">
+    <i class="fa-solid fa-filter-circle-xmark"></i>
+    <p>Không có đặt phòng nào với trạng thái này.</p>
+    <button class="btn-reset-filter" (click)="setFilter('all')">Xem tất cả</button>
+  </div>
+
+  <div class="empty-state" *ngIf="!loading && !errorMessage && bookings.length === 0">
+    <i class="fa-regular fa-calendar-xmark"></i>
+    <p>Bạn chưa có lịch sử đặt phòng.</p>
+  </div>
+</div>
+
+<!-- ── MODAL CHI TIẾT ── -->
+<div class="modal-backdrop" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Chi tiết đặt phòng</h3>
+      <button class="btn-close-modal" (click)="closeModal()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="modal-loading" *ngIf="modalLoading">
+      <i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải...
+    </div>
+
+    <div class="modal-body" *ngIf="!modalLoading && modalData">
+      <!-- Thông tin phòng -->
+      <div class="modal-section">
+        <h4 class="modal-section-title"><i class="fa-solid fa-door-open"></i> Thông tin phòng</h4>
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-label">Phòng</span>
+            <span class="info-value">{{modalData.Booking?.RoomNumber}}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Loại đặt</span>
+            <span class="info-value">{{modalData.Booking?.BookingType === 'hourly' ? 'Theo giờ' : 'Qua đêm'}}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Check-in</span>
+            <span class="info-value">{{formatDate(modalData.Booking?.CheckInTime)}}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Check-out</span>
+            <span class="info-value">{{formatDate(modalData.Booking?.ActualCheckOutTime)}}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Trạng thái</span>
+            <span class="info-value">
+              <span class="status-badge" [ngClass]="getStatusClass(modalData.Booking?.StatusRoom)">
+                {{getStatusLabel(modalData.Booking?.StatusRoom)}}
+              </span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dịch vụ đã dùng -->
+      <div class="modal-section" *ngIf="modalData.Services?.length > 0">
+        <h4 class="modal-section-title"><i class="fa-solid fa-concierge-bell"></i> Dịch vụ đã sử dụng</h4>
+        <table class="service-table">
+          <thead>
+            <tr>
+              <th>Dịch vụ</th>
+              <th class="text-right">SL</th>
+              <th class="text-right">Đơn giá</th>
+              <th class="text-right">Thành tiền</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let s of modalData.Services">
+              <td>{{s.ServiceName}}</td>
+              <td class="text-right">{{s.Quantity}}</td>
+              <td class="text-right">{{formatMoney(s.PriceAtOrder)}}</td>
+              <td class="text-right">{{formatMoney(s.Total)}}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Hóa đơn -->
+      <div class="modal-section" *ngIf="modalData.Invoice">
+        <h4 class="modal-section-title"><i class="fa-solid fa-file-invoice"></i> Hóa đơn</h4>
+        <div class="invoice-box">
+          <div class="invoice-code" *ngIf="modalData.Invoice.InvoiceCode">
+            Mã HĐ: <strong>{{modalData.Invoice.InvoiceCode}}</strong>
+          </div>
+          <div class="invoice-rows">
+            <div class="inv-row">
+              <span>Tiền phòng</span>
+              <span>{{formatMoney(modalData.Invoice.TotalRoomAmount)}}</span>
+            </div>
+            <div class="inv-row" *ngIf="modalData.Invoice.TotalServiceAmount > 0">
+              <span>Dịch vụ</span>
+              <span>{{formatMoney(modalData.Invoice.TotalServiceAmount)}}</span>
+            </div>
+            <div class="inv-row discount" *ngIf="modalData.Invoice.DiscountAmount > 0">
+              <span>Giảm giá</span>
+              <span>-{{formatMoney(modalData.Invoice.DiscountAmount)}}</span>
+            </div>
+          </div>
+          <div class="invoice-total">
+            <span>Tổng thanh toán</span>
+            <span class="total-amount">{{formatMoney(modalData.Invoice.GrandTotal)}}</span>
+          </div>
+          <div class="payment-method" *ngIf="modalData.Invoice.PaymentMethod">
+            <i class="fa-solid fa-credit-card"></i> {{modalData.Invoice.PaymentMethod}}
+          </div>
+        </div>
+      </div>
+
+      <div class="no-invoice" *ngIf="!modalData.Invoice">
+        <i class="fa-regular fa-file-lines"></i>
+        <span>Chưa có hóa đơn cho đặt phòng này.</span>
+      </div>
+
+      <!-- ── ĐÁNH GIÁ (chỉ hiện khi completed) ── -->
+      <div class="modal-section review-section"
+           *ngIf="modalData.Booking?.StatusRoom?.toLowerCase() === 'completed'">
+        <h4 class="modal-section-title"><i class="fa-solid fa-star"></i> Đánh giá của bạn</h4>
+
+        <!-- Đã đánh giá -->
+        <div class="review-existing" *ngIf="reviews[modalData.Booking.BookingID]">
+          <div class="review-stars-display">
+            <i class="fa-solid fa-star" *ngFor="let s of stars"
+               [style.color]="s <= reviews[modalData.Booking.BookingID].Rating ? '#C9A96E' : '#E7DED7'"></i>
+          </div>
+          <p class="review-comment-display" *ngIf="reviews[modalData.Booking.BookingID].Comment">
+            "{{reviews[modalData.Booking.BookingID].Comment}}"
+          </p>
+          <span class="review-edit-hint" (click)="reviewSuccess=''; reviews[modalData.Booking.BookingID]=null; reviewRating=0; reviewComment=''">
+            Chỉnh sửa đánh giá
+          </span>
+        </div>
+
+        <!-- Form đánh giá -->
+        <div class="review-form" *ngIf="!reviews[modalData.Booking.BookingID]">
+          <div class="review-success" *ngIf="reviewSuccess">
+            <i class="fa-solid fa-circle-check"></i> {{reviewSuccess}}
+          </div>
+          <div class="review-error" *ngIf="reviewError">
+            <i class="fa-solid fa-circle-exclamation"></i> {{reviewError}}
+          </div>
+
+          <div class="star-picker">
+            <i class="fa-solid fa-star star-pick"
+               *ngFor="let s of stars"
+               [style.color]="s <= reviewRating ? '#C9A96E' : '#E7DED7'"
+               (click)="setRating(s)"></i>
+          </div>
+
+          <textarea class="review-textarea" [(ngModel)]="reviewComment"
+            placeholder="Chia sẻ trải nghiệm của bạn tại Cinnamon Hotel..." rows="3"></textarea>
+
+          <button class="btn-review-submit" (click)="submitReview(modalData.Booking.BookingID)" [disabled]="reviewLoading">
+            <i class="fa-solid" [ngClass]="reviewLoading ? 'fa-circle-notch fa-spin' : 'fa-paper-plane'"></i>
+            {{reviewLoading ? 'Đang gửi...' : 'Gửi đánh giá'}}
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

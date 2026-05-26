@@ -1,0 +1,121 @@
+<div class="page-wrapper">
+  <div class="page-header">
+    <h2 class="page-title">Thông tin cá nhân</h2>
+    <p class="page-sub">Xem thông tin hồ sơ của bạn</p>
+  </div>
+
+  <div class="loading-box" *ngIf="loading">
+    <i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải...
+  </div>
+
+  <div class="error-box" *ngIf="!loading && errorMessage">
+    <i class="fa-solid fa-circle-exclamation"></i> {{errorMessage}}
+  </div>
+
+  <div class="info-layout" *ngIf="!loading && info">
+    <div class="profile-card">
+      <div class="avatar-section">
+        <div class="avatar-big">
+          <i class="fa-regular fa-circle-user"></i>
+        </div>
+        <h3 class="profile-name">{{info.FullName}}</h3>
+        <span class="segment-tag" *ngIf="rankName">{{rankName}}</span>
+        <span class="segment-tag" *ngIf="!rankName">Thành viên</span>
+      </div>
+
+      <div class="stat-mini-row">
+        <div class="stat-mini">
+          <span class="stat-mini-value">{{info.VisitCount}}</span>
+          <span class="stat-mini-label">Lần đặt phòng</span>
+        </div>
+        <div class="stat-mini">
+          <span class="stat-mini-value">{{formatMoney(info.TotalSpent)}}</span>
+          <span class="stat-mini-label">Tổng chi tiêu</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-card">
+      <h4 class="detail-title">Thông tin liên hệ</h4>
+      <div class="field-grid">
+        <div class="field-item">
+          <span class="field-label">Họ và tên</span>
+          <span class="field-value">{{info.FullName}}</span>
+        </div>
+        <div class="field-item">
+          <span class="field-label">Giới tính</span>
+          <span class="field-value">{{info.Gender || '—'}}</span>
+        </div>
+        <div class="field-item">
+          <span class="field-label">CCCD / Hộ chiếu</span>
+          <span class="field-value">{{info.IdentityCard}}</span>
+        </div>
+        <div class="field-item">
+          <span class="field-label">Ngày sinh</span>
+          <span class="field-value">{{formatDate(info.BirthDate)}}</span>
+        </div>
+        <div class="field-item">
+          <span class="field-label">Số điện thoại</span>
+          <span class="field-value">{{info.PhoneNumber || '—'}}</span>
+        </div>
+        <div class="field-item">
+          <span class="field-label">Email</span>
+          <span class="field-value">{{info.Email || '—'}}</span>
+        </div>
+        <div class="field-item">
+          <span class="field-label">Quốc tịch</span>
+          <span class="field-value">{{info.Nationality || '—'}}</span>
+        </div>
+        <div class="field-item full-width">
+          <span class="field-label">Địa chỉ</span>
+          <span class="field-value">{{info.Address || '—'}}</span>
+        </div>
+      </div>
+      <p class="note">Để cập nhật thông tin, vui lòng liên hệ lễ tân khách sạn.</p>
+    </div>
+
+    <!-- ── ĐỔI MẬT KHẨU ── -->
+    <div class="pw-card">
+      <div class="pw-header">
+        <i class="fa-solid fa-lock"></i>
+        <span>Đổi mật khẩu</span>
+      </div>
+
+      <div class="pw-body">
+        <div class="pw-success" *ngIf="pwSuccess">
+          <i class="fa-solid fa-circle-check"></i> {{pwSuccess}}
+        </div>
+        <div class="pw-error" *ngIf="pwError">
+          <i class="fa-solid fa-circle-exclamation"></i> {{pwError}}
+        </div>
+
+        <div class="pw-field">
+          <label class="pw-label">Tên đăng nhập</label>
+          <div class="pw-readonly">
+            <i class="fa-solid fa-user"></i>
+            <span>{{loginUsername}}</span>
+          </div>
+        </div>
+
+        <div class="pw-field">
+          <label class="pw-label">Mật khẩu hiện tại</label>
+          <input type="password" class="pw-input" [(ngModel)]="pwOld" placeholder="Nhập mật khẩu hiện tại" />
+        </div>
+        <div class="pw-field">
+          <label class="pw-label">Mật khẩu mới</label>
+          <input type="password" class="pw-input" [(ngModel)]="pwNew" placeholder="Nhập mật khẩu mới" />
+        </div>
+        <div class="pw-field">
+          <label class="pw-label">Xác nhận mật khẩu mới</label>
+          <input type="password" class="pw-input" [(ngModel)]="pwConfirm" placeholder="Nhập lại mật khẩu mới" />
+        </div>
+
+        <button class="btn-pw-submit" (click)="submitChangePassword()" [disabled]="pwLoading">
+          <i class="fa-solid" [ngClass]="pwLoading ? 'fa-circle-notch fa-spin' : 'fa-check'"></i>
+          {{pwLoading ? 'Đang xử lý...' : 'Xác nhận đổi mật khẩu'}}
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>

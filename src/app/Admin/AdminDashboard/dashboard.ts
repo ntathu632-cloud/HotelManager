@@ -67,7 +67,7 @@ export class AdminDashboard implements OnInit, OnDestroy, AfterViewInit {
     const token = localStorage.getItem('token'); 
     if (!token) return;
 
-    const apiUrl = 'http://localhost:8080/api/Dashboard'; 
+    const apiUrl = 'http://ntathu.runasp.net/api/Dashboard'; 
     const headers = { 'Authorization': `Bearer ${token}` };
 
     console.log('Đang gọi API Dashboard...');

@@ -1,0 +1,97 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+.unauth-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #FAF7F4;
+  font-family: 'Be Vietnam Pro', sans-serif;
+}
+
+.unauth-card {
+  background: #FFFFFF;
+  border: 1px solid #EEE5DE;
+  border-radius: 24px;
+  padding: 56px 48px;
+  text-align: center;
+  max-width: 480px;
+  width: 90%;
+  box-shadow: 0 8px 40px rgba(107, 79, 67, 0.08);
+}
+
+.icon-box {
+  width: 80px;
+  height: 80px;
+  background: #FDF0EC;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 24px;
+  color: #C76D5A;
+  font-size: 2rem;
+}
+
+.code {
+  font-size: 4rem;
+  font-weight: 800;
+  color: #6B4F43;
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #4B3A33;
+  margin-bottom: 16px;
+}
+
+.desc {
+  color: #9A8C84;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  margin-bottom: 36px;
+}
+
+.btn-group {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn-back {
+  background: #6B4F43;
+  color: #FFFFFF;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: 0.25s;
+}
+
+.btn-back:hover { background: #5A4036; }
+
+.btn-logout {
+  background: #FFFFFF;
+  color: #6B4F43;
+  border: 1.5px solid #8B6B5C;
+  padding: 12px 24px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: 0.25s;
+}
+
+.btn-logout:hover { background: #6B4F43; color: #FFFFFF; }

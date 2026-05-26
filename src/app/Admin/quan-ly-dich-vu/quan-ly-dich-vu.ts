@@ -93,9 +93,9 @@ selectedService: HotelService | null = null;
   private http = inject(HttpClient);
   private cdr = inject(ChangeDetectorRef);
 
-  private readonly orderServiceApi = 'http://localhost:8080/api/OrderService';
-  private readonly serviceApi = 'http://localhost:8080/api/Service';
-  private readonly userApi = 'http://localhost:8080/api/User';
+  private readonly orderServiceApi = 'http://ntathu.runasp.net/api/OrderService';
+  private readonly serviceApi = 'http://ntathu.runasp.net/api/Service';
+  private readonly userApi = 'http://ntathu.runasp.net/api/User';
 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
@@ -111,17 +111,12 @@ selectedService: HotelService | null = null;
 
   // Tải toàn bộ dữ liệu đơn dịch vụ
   loadAllData(): void {
-    this.loading = true;
     this.errorMessage = '';
-
     this.loadServices();
     this.loadUsers();
     this.loadPendingOrders();
     this.loadProcessedOrders();
     this.loadSummary();
-
-    this.loading = false;
-    this.cdr.detectChanges();
   }
 
   // Lấy danh sách danh mục dịch vụ

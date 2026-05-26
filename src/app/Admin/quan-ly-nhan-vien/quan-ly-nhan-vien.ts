@@ -26,7 +26,7 @@ interface EmployeeInputModel {
   templateUrl: './quan-ly-nhan-vien.html',
   styleUrl: './quan-ly-nhan-vien.css',
 })
-export class EmployeeList implements OnInit {
+export class QuanLyNhanVien implements OnInit {
   employees: any[] = [];
   loading = false;
   errorMessage = '';
@@ -76,7 +76,7 @@ export class EmployeeList implements OnInit {
   private http = inject(HttpClient);
   private cdr = inject(ChangeDetectorRef);
 
-  private readonly employeeApi = 'http://localhost:8080/api/Employees';
+  private readonly employeeApi = 'http://ntathu.runasp.net/api/Employees';
 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {

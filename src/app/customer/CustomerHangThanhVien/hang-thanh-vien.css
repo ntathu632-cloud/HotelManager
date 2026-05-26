@@ -1,0 +1,303 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+.page-wrapper {
+  font-family: 'Inter', sans-serif;
+  background: #FAF7F4;
+  min-height: 100%;
+}
+
+.page-header {
+  padding: 34px 40px 26px;
+  background: #FFFDFB;
+  border-bottom: 1px solid #EEE5DE;
+}
+
+.page-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #4B3A33;
+  margin-bottom: 4px;
+}
+
+.page-sub { font-size: 0.86rem; color: #9A8C84; }
+
+.loading-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 60px;
+  color: #9A8C84;
+}
+.loading-box i { color: #6B4F43; }
+
+.error-box {
+  margin: 24px 40px;
+  background: #FFF5F3;
+  border: 1px solid #F0C8C2;
+  border-radius: 12px;
+  padding: 14px 18px;
+  color: #8B3320;
+  font-size: 0.87rem;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.rank-body {
+  padding: 26px 40px 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ── CURRENT RANK CARD ── */
+.current-rank-card {
+  background: #6B4F43;
+  border-radius: 18px;
+  padding: 26px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  box-shadow: 0 8px 28px rgba(107,79,67,0.22);
+}
+
+.cr-left { display: flex; align-items: center; gap: 18px; }
+
+.cr-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  border: 2px solid rgba(216,191,170,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #D8BFAA;
+  font-size: 1.6rem;
+  flex-shrink: 0;
+}
+
+.cr-label { font-size: 0.75rem; color: rgba(255,255,255,0.6); margin-bottom: 4px; }
+
+.cr-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  line-height: 1.2;
+}
+
+.cr-discount { font-size: 0.8rem; color: #D8BFAA; margin-top: 5px; }
+
+.cr-stats { display: flex; gap: 24px; flex-wrap: wrap; }
+
+.cr-stat { text-align: right; }
+.cr-stat-value { display: block; font-size: 1.05rem; font-weight: 700; color: #FFFFFF; }
+.cr-stat-label { display: block; font-size: 0.72rem; color: rgba(255,255,255,0.55); margin-top: 2px; }
+
+/* ── PROGRESS CARD ── */
+.progress-card {
+  background: #FFFFFF;
+  border: 1px solid #EEE5DE;
+  border-radius: 16px;
+  padding: 22px 24px;
+  box-shadow: 0 2px 10px rgba(107,79,67,0.05);
+}
+
+.progress-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #4B3A33;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.progress-title i { color: #6B4F43; }
+
+.progress-rows { display: flex; flex-direction: column; gap: 16px; }
+
+.progress-row {}
+
+.prog-info {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 7px;
+  font-size: 0.83rem;
+  color: #5A4A40;
+}
+
+.prog-nums { font-weight: 600; color: #4B3A33; }
+
+.prog-bar-wrap {
+  height: 8px;
+  background: #F5F0EB;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.prog-bar {
+  height: 100%;
+  background: #6B4F43;
+  border-radius: 999px;
+  transition: width 0.6s ease;
+  min-width: 4px;
+}
+
+.prog-bar-teal { background: #2E7A65; }
+
+/* ── TOP RANK NOTE ── */
+.top-rank-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 20px;
+  background: #FDF5E6;
+  border: 1px solid #E0CCA8;
+  border-radius: 12px;
+  color: #7A4F1A;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.top-rank-note i { color: #C9A96E; font-size: 1rem; }
+
+/* ── ALL RANKS GRID ── */
+.section-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #9A8C84;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 14px;
+}
+
+.ranks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.rank-card {
+  background: #FFFFFF;
+  border: 1.5px solid #EEE5DE;
+  border-radius: 16px;
+  padding: 18px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 2px 8px rgba(107,79,67,0.04);
+  transition: all 0.22s;
+}
+
+.rank-card:hover { border-color: #C9A88C; box-shadow: 0 6px 20px rgba(107,79,67,0.1); }
+
+.rank-card.rank-achieved {
+  border-color: #B8DFCA;
+  background: #F5FBF7;
+}
+
+.rank-card.rank-current {
+  border-color: #6B4F43;
+  background: #FAF7F4;
+  box-shadow: 0 6px 22px rgba(107,79,67,0.14);
+}
+
+.rank-card-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rank-icon-wrap {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #F5F0EB;
+  color: #6B4F43;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.rank-current .rank-icon-wrap { background: #6B4F43; color: #FFFFFF; }
+.rank-achieved .rank-icon-wrap { background: #E3F5EC; color: #1D6B42; }
+
+.rank-card-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #4B3A33;
+}
+
+.rank-badge-current {
+  display: inline-block;
+  font-size: 0.67rem;
+  font-weight: 700;
+  background: #6B4F43;
+  color: #FFFFFF;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-top: 3px;
+}
+
+.rank-badge-achieved {
+  display: inline-block;
+  font-size: 0.67rem;
+  font-weight: 700;
+  background: #E3F5EC;
+  color: #1D6B42;
+  border: 1px solid #B8DFCA;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-top: 3px;
+}
+
+.rank-discount {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #6B4F43;
+  background: #F5F0EB;
+  border: 1px solid #E7DED7;
+  padding: 4px 10px;
+  border-radius: 999px;
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.rank-conditions { display: flex; flex-direction: column; gap: 5px; }
+
+.cond-item {
+  font-size: 0.79rem;
+  color: #8C7B72;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cond-item i { color: #B0A49A; font-size: 0.72rem; width: 12px; }
+
+.rank-benefits { border-top: 1px solid #EEE5DE; padding-top: 10px; }
+
+.benefits-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #A08F86;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+.benefits-text {
+  font-size: 0.82rem;
+  color: #5A4A40;
+  line-height: 1.5;
+}

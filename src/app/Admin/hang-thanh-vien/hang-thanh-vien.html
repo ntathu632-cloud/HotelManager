@@ -1,1 +1,224 @@
-<p>hang-thanh-vien works!</p>
+<div class="thong-ke-container">
+  <div class="the-thong-ke total">
+    <span class="so-luong">{{ totalRanks }}</span>
+    <span class="nhan">Tổng hạng</span>
+  </div>
+
+  <div class="the-thong-ke active">
+    <span class="so-luong">{{ activeRanks }}</span>
+    <span class="nhan">Đang dùng</span>
+  </div>
+
+  <div class="the-thong-ke inactive">
+    <span class="so-luong">{{ inactiveRanks }}</span>
+    <span class="nhan">Đã ngưng</span>
+  </div>
+
+  <div class="the-thong-ke discount">
+    <span class="so-luong">{{ highestDiscount }}%</span>
+    <span class="nhan">Ưu đãi cao nhất</span>
+  </div>
+</div>
+
+<div class="MemberRankContainer">
+  <div class="header-section">
+    <h2>Hạng Thành Viên</h2>
+    <button class="btnAdd" (click)="openAdd()">
+      <i class="fa-solid fa-plus"></i>
+      Thêm hạng
+    </button>
+  </div>
+
+  <div class="table-scroll">
+    <table class="modernTable">
+      <thead>
+        <tr>
+          <th>Tên hạng</th>
+          <th>Điều kiện</th>
+          <th>Ưu đãi</th>
+          <th>Trạng thái</th>
+          <th>Thao tác</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (rank of ranks; track trackRank($index, rank)) {
+          <tr>
+            <td>
+              <strong>{{ rank.RankName }}</strong>
+            </td>
+
+            <td>
+              <span class="condition-text">
+                Từ {{ rank.MinVisit }} lần ở / {{ formatMoney(rank.MinSpent) }}
+              </span>
+            </td>
+
+            <td class="price-text">
+              Giảm {{ rank.DiscountPercent }}%
+            </td>
+
+            <td>
+              <span class="badge" [ngClass]="rank.RankStatus">
+                {{ getStatusLabel(rank.RankStatus) }}
+              </span>
+            </td>
+
+            <td>
+              <div class="action-buttons">
+                <button class="icon-btn detail" title="Xem và sửa hạng" (click)="openDetail(rank)">
+                  <i class="fa-solid fa-circle-info"></i>
+                </button>
+
+                <button class="icon-btn delete" title="Ngưng hoạt động" (click)="openDelete(rank)">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="empty-text">Chưa có hạng thành viên nào.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+@if (modalType) {
+  <div class="modal-backdrop">
+    <div class="modal-box">
+
+      @if (modalType === 'add') {
+        <h3>Thêm hạng thành viên</h3>
+
+        <div class="form-grid">
+          <label>
+            Tên hạng
+            <input type="text" [(ngModel)]="rankForm.RankName" placeholder="VD: Gold">
+          </label>
+
+          <label>
+            Số lần ở tối thiểu
+            <input type="number" [(ngModel)]="rankForm.MinVisit">
+          </label>
+
+          <label>
+            Chi tiêu tối thiểu
+            <input type="number" [(ngModel)]="rankForm.MinSpent">
+          </label>
+
+          <label>
+            Phần trăm giảm giá
+            <input type="number" [(ngModel)]="rankForm.DiscountPercent">
+          </label>
+
+          <label>
+            Trạng thái
+            <select [(ngModel)]="rankForm.RankStatus">
+              <option value="active">Đang hoạt động</option>
+              <option value="inactive">Ngưng hoạt động</option>
+            </select>
+          </label>
+
+          <label class="full-row">
+            Quyền lợi
+            <textarea [(ngModel)]="rankForm.Benefits" placeholder="Nhập quyền lợi của hạng này"></textarea>
+          </label>
+        </div>
+
+        @if (formMessage) {
+          <div class="form-message">{{ formMessage }}</div>
+        }
+
+        <div class="modal-actions">
+          <button class="btnCancel" (click)="closeModal()">Hủy</button>
+          <button class="btnAdd" (click)="submitAdd()">Thêm hạng</button>
+        </div>
+      }
+
+      @if (modalType === 'detail') {
+        <h3>Chi tiết hạng {{ selectedRank?.RankName }}</h3>
+
+        <div class="detail-grid">
+          <p><b>Mã hạng:</b> {{ selectedRank?.RankID }}</p>
+          <p><b>Tên hạng:</b> {{ selectedRank?.RankName }}</p>
+          <p><b>Số lần ở tối thiểu:</b> {{ selectedRank?.MinVisit }}</p>
+          <p><b>Chi tiêu tối thiểu:</b> {{ formatMoney(selectedRank?.MinSpent || 0) }}</p>
+          <p><b>Giảm giá:</b> {{ selectedRank?.DiscountPercent }}%</p>
+          <p><b>Trạng thái:</b> {{ getStatusLabel(selectedRank?.RankStatus || '') }}</p>
+          <p class="full-row"><b>Quyền lợi:</b> {{ selectedRank?.Benefits }}</p>
+        </div>
+
+        <div class="booking-box">
+          <h4>Cập nhật hạng thành viên</h4>
+
+          <div class="form-grid">
+            <label>
+              Tên hạng
+              <input type="text" [(ngModel)]="rankForm.RankName">
+            </label>
+
+            <label>
+              Số lần ở tối thiểu
+              <input type="number" [(ngModel)]="rankForm.MinVisit">
+            </label>
+
+            <label>
+              Chi tiêu tối thiểu
+              <input type="number" [(ngModel)]="rankForm.MinSpent">
+            </label>
+
+            <label>
+              Phần trăm giảm giá
+              <input type="number" [(ngModel)]="rankForm.DiscountPercent">
+            </label>
+
+            <label>
+              Trạng thái
+              <select [(ngModel)]="rankForm.RankStatus">
+                <option value="active">Đang hoạt động</option>
+                <option value="inactive">Ngưng hoạt động</option>
+              </select>
+            </label>
+
+            <label class="full-row">
+              Quyền lợi
+              <textarea [(ngModel)]="rankForm.Benefits"></textarea>
+            </label>
+          </div>
+
+          @if (formMessage) {
+            <div class="form-message">{{ formMessage }}</div>
+          }
+        </div>
+
+        <div class="modal-actions">
+          <button class="btnCancel" (click)="closeModal()">Đóng</button>
+          <button class="btnAdd" (click)="submitEdit()">Lưu thay đổi</button>
+        </div>
+      }
+
+      @if (modalType === 'delete') {
+        <h3>Xác nhận ngưng hoạt động</h3>
+
+        <p>
+          Bạn có chắc muốn ngưng hạng
+          <strong>{{ selectedRank?.RankName }}</strong>
+          không?
+        </p>
+
+        @if (formMessage) {
+          <div class="form-message">{{ formMessage }}</div>
+        }
+
+        <div class="modal-actions">
+          <button class="btnCancel" (click)="closeModal()">Hủy</button>
+          <button class="btnConfirmDelete" (click)="confirmDelete()">Ngưng hoạt động</button>
+        </div>
+      }
+
+    </div>
+  </div>
+}

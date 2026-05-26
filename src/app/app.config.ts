@@ -9,7 +9,7 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withFetch()),
     {
       provide: 'API_URL',
-      useValue: 'http://localhost:8080/api'
+      useValue: 'http://ntathu.runasp.net/api'
     }
   ]
 };

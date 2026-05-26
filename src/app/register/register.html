@@ -1,0 +1,113 @@
+<a routerLink="/" class="btn-home-fixed">
+  <i class="fa-solid fa-arrow-left"></i>
+  <span>Trang chủ</span>
+</a>
+
+<div class="register-wrap">
+  <!-- Left visual -->
+  <div class="register-visual">
+    <div class="rv-brand">
+      <div class="rv-line"></div>
+      <h1 class="rv-name">Cinnamon Hotel</h1>
+      <p class="rv-tagline">Luxury · Comfort · Serenity</p>
+      <div class="rv-line"></div>
+    </div>
+  </div>
+
+  <!-- Right form -->
+  <div class="register-panel">
+    <div class="rp-card">
+      <div class="rp-header">
+        <h2 class="rp-title">Đăng ký</h2>
+      </div>
+
+      <!-- Success -->
+      <div class="rp-success" *ngIf="successMsg">
+        <i class="fa-solid fa-circle-check"></i>
+        <span>{{ successMsg }}</span>
+        <small>Đang chuyển đến trang đăng nhập...</small>
+      </div>
+
+      <form (ngSubmit)="onSubmit()" *ngIf="!successMsg">
+
+        <div class="rp-field">
+          <label class="req">Họ và tên</label>
+          <input type="text" [(ngModel)]="form.fullName" name="fullName" placeholder="Nguyễn Văn A" required>
+        </div>
+
+        <div class="rp-row">
+          <div class="rp-field">
+            <label class="req">CMND / CCCD</label>
+            <input type="text" [(ngModel)]="form.identityCard" name="identityCard" placeholder="012345678901" required>
+          </div>
+          <div class="rp-field">
+            <label class="req">Số điện thoại</label>
+            <input type="tel" [(ngModel)]="form.phoneNumber" name="phoneNumber" placeholder="0912345678" required>
+          </div>
+        </div>
+
+        <div class="rp-field">
+          <label class="req">Tên đăng nhập</label>
+          <input type="text" [(ngModel)]="form.userName" name="userName" placeholder="username" spellcheck="false" required>
+        </div>
+
+        <div class="rp-field">
+          <label class="req">Mật khẩu</label>
+          <div class="pw-wrap">
+            <input [type]="showPassword ? 'text' : 'password'" [(ngModel)]="form.passwords"
+                   name="passwords" placeholder="••••••••" required>
+            <button type="button" class="pw-toggle" (click)="showPassword = !showPassword" tabindex="-1">
+              <i class="fa-solid" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="rp-field">
+          <label class="req">Xác nhận mật khẩu</label>
+          <input type="password" [(ngModel)]="form.confirmPassword" name="confirmPassword" placeholder="••••••••" required>
+        </div>
+
+        <div class="rp-row">
+          <div class="rp-field">
+            <label>Giới tính</label>
+            <select [(ngModel)]="form.gender" name="gender">
+              <option value="">— Chọn —</option>
+              <option value="Nam">Nam</option>
+              <option value="Nữ">Nữ</option>
+              <option value="Khác">Khác</option>
+            </select>
+          </div>
+          <div class="rp-field">
+            <label>Ngày sinh</label>
+            <input type="date" [(ngModel)]="form.birthDate" name="birthDate">
+          </div>
+        </div>
+
+        <div class="rp-row">
+          <div class="rp-field">
+            <label>Email</label>
+            <input type="email" [(ngModel)]="form.email" name="email" placeholder="example@email.com">
+          </div>
+          <div class="rp-field">
+            <label>Quốc tịch</label>
+            <input type="text" [(ngModel)]="form.nationality" name="nationality" placeholder="Việt Nam">
+          </div>
+        </div>
+
+        <div class="rp-error" *ngIf="errorMessage">
+          <i class="fa-solid fa-circle-exclamation"></i> {{ errorMessage }}
+        </div>
+
+        <button type="submit" class="rp-btn" [disabled]="loading">
+          <span *ngIf="!loading">Tạo tài khoản</span>
+          <span *ngIf="loading"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang xử lý...</span>
+        </button>
+
+        <div class="rp-footer">
+          <span>Đã có tài khoản?</span>
+          <a routerLink="/login" class="rp-link">Đăng nhập ngay</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,181 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:host { display: block; font-family: 'Inter', sans-serif; background: #FAF7F4; min-height: 100vh; }
+
+/* ── Header ── */
+.acct-header {
+  background: rgba(255,252,249,0.97);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid #EEE5DE;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: 62px;
+}
+
+.ah-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 40px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.ah-back {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #6B4F43;
+  text-decoration: none;
+  border: 1.5px solid #D8BFAA;
+  padding: 6px 14px;
+  border-radius: 8px;
+  transition: all 0.2s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ah-back:hover { background: #F5F0EB; }
+
+.ah-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+  flex: 1;
+  font-family: 'Playfair Display', serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #4B3A33;
+  letter-spacing: 1.5px;
+}
+
+.ah-logo {
+  width: 32px;
+  height: 32px;
+  background: #6B4F43;
+  color: #fff;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+}
+
+.ah-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ah-avatar {
+  width: 34px;
+  height: 34px;
+  background: #6B4F43;
+  color: #fff;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.ah-user-info {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.ah-rank { font-size: 0.63rem; font-weight: 700; color: #9A6E5A; text-transform: uppercase; letter-spacing: 0.8px; }
+.ah-name { font-size: 0.85rem; font-weight: 600; color: #4B3A33; }
+
+.ah-logout {
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid #EEE5DE;
+  border-radius: 9px;
+  background: #fff;
+  color: #9A8C84;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.ah-logout:hover { background: #FFF0EE; color: #C0392B; border-color: #f5c6c6; }
+
+/* ── Tabs ── */
+.acct-tabs {
+  background: #fff;
+  border-bottom: 1px solid #EEE5DE;
+  position: sticky;
+  top: 62px;
+  z-index: 90;
+}
+
+.at-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 40px;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.at-inner::-webkit-scrollbar { display: none; }
+
+.at-tab {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 14px 18px;
+  font-size: 0.87rem;
+  font-weight: 600;
+  color: #8A7A70;
+  text-decoration: none;
+  border-bottom: 2.5px solid transparent;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.at-tab:hover { color: #6B4F43; }
+
+.at-tab.active { color: #6B4F43; border-bottom-color: #6B4F43; }
+
+.at-tab i { font-size: 0.83rem; }
+
+/* ── Content ── */
+.acct-content { max-width: 1280px; margin: 0 auto; padding: 32px 40px 60px; }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .ah-inner, .at-inner, .acct-content { padding-left: 16px; padding-right: 16px; }
+  .ah-back span  { display: none; }
+  .ah-back       { padding: 6px 10px; }
+  .ah-brand span { display: none; }
+  .at-tab span   { display: none; }
+  .at-tab        { padding: 14px 14px; }
+  .acct-content  { padding-top: 24px; padding-bottom: 40px; }
+  .ah-user-info  { display: none; }
+}
+
+@media (max-width: 480px) {
+  .ah-inner      { padding-left: 12px; padding-right: 12px; gap: 10px; }
+  .at-inner      { padding-left: 8px; padding-right: 8px; }
+  .acct-content  { padding-left: 12px; padding-right: 12px; }
+  .at-tab        { padding: 12px 10px; }
+  .at-tab i      { font-size: 0.9rem; }
+  .acct-header   { height: 54px; }
+  .acct-tabs     { top: 54px; }
+}

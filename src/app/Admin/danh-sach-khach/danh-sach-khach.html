@@ -1,102 +1,239 @@
-<div class="customer-container">
-  <div class="header-section">
-    <div class="title-group">
-      <h2><i class="fas fa-users"></i> Quản Lý Khách Hàng</h2>
-      <p>Quản lý thông tin và phân loại tệp khách hàng của Cinnamon Hotel</p>
+<div class="customer-page">
+  <div class="thong-ke-container">
+    <div class="the-thong-ke total" (click)="selectedType = 'all'">
+      <span class="so-luong">{{ totalCustomers }}</span>
+      <span class="nhan">Tổng khách</span>
     </div>
-    
-    <div class="action-bar">
-      <div class="search-box">
-        <i class="fas fa-search"></i>
-        <input type="text" [(ngModel)]="searchQuery" placeholder="Tìm tên hoặc số điện thoại...">
-      </div>
-      <select [(ngModel)]="selectedType" class="filter-select">
-        <option value="all">Tất cả tệp khách</option>
-        <option value="VIP">Khách VIP</option>
-        <option value="Regular">Khách Thân Thiết</option>
-        <option value="New">Khách Mới</option>
-      </select>
+
+    <div class="the-thong-ke vip" (click)="selectedType = 'vip'">
+      <span class="so-luong">{{ vipCustomers }}</span>
+      <span class="nhan">Khách VIP</span>
+    </div>
+
+    <div class="the-thong-ke loyal" (click)="selectedType = 'loyal'">
+      <span class="so-luong">{{ loyalCustomers }}</span>
+      <span class="nhan">Thân thiết</span>
+    </div>
+
+    <div class="the-thong-ke new" (click)="selectedType = 'new'">
+      <span class="so-luong">{{ newCustomers }}</span>
+      <span class="nhan">Khách mới</span>
     </div>
   </div>
 
-  <div class="stats-row">
-    <div class="stat-card vip" (click)="selectedType = 'VIP'">
-      <div class="icon-circle"><i class="fas fa-crown"></i></div>
-      <div class="stat-info">
-        <span class="label">VIP</span>
-        <span class="count">2 Khách</span>
+  <div class="CustomerListContainer">
+    <div class="header-section">
+      <div>
+        <h2><i class="fa-solid fa-users"></i> Danh Sách Khách Hàng</h2>
+        <p>Quản lý hồ sơ và phân loại khách hàng</p>
       </div>
-    </div>
-    <div class="stat-card regular" (click)="selectedType = 'Regular'">
-      <div class="icon-circle"><i class="fas fa-star"></i></div>
-      <div class="stat-info">
-        <span class="label">Thân Thiết</span>
-        <span class="count">2 Khách</span>
-      </div>
-    </div>
-    <div class="stat-card new" (click)="selectedType = 'New'">
-      <div class="icon-circle"><i class="fas fa-user-plus"></i></div>
-      <div class="stat-info">
-        <span class="label">Mới</span>
-        <span class="count">1 Khách</span>
-      </div>
-    </div>
-  </div>
+      <button class="btnAdd" (click)="openAdd()">
+  <i class="fa-solid fa-user-plus"></i> Thêm khách
+</button>
+      <div class="filter-area">
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input
+            type="text"
+            [(ngModel)]="searchQuery"
+            placeholder="Tìm tên, CCCD, SĐT hoặc email..."
+          >
+        </div>
 
-  <div class="data-card">
-    <table class="customer-table">
-      <thead>
-        <tr>
-          <th>Khách Hàng</th>
-          <th>Phân Loại</th>
-          <th>Liên Hệ</th>
-          <th>Số Lần Đặt</th>
-          <th>Ngày Ghé Thăm</th>
-          <th>Hành Động</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let cust of filteredCustomers" [class.row-vip]="cust.type === 'VIP'">
-          <td>
-            <div class="user-profile">
-              <i class="fas fa-user-circle avatar-i"></i>
-              <div class="name-id">
-                <span class="full-name">{{cust.name}}</span>
-                <span class="id-tag">ID: #CUST-{{cust.id}}</span>
-              </div>
-            </div>
-          </td>
-          <td>
-            <span [class]="'badge ' + cust.type.toLowerCase()">
-              <i class="fas" [ngClass]="{'fa-crown': cust.type==='VIP', 'fa-award': cust.type==='Regular', 'fa-seedling': cust.type==='New'}"></i>
-              {{getCustomerTypeLabel(cust.type)}}
-            </span>
-          </td>
-          <td>
-            <div class="contact-box">
-              <span><i class="fas fa-envelope"></i> {{cust.email}}</span>
-              <span><i class="fas fa-phone"></i> {{cust.phone}}</span>
-            </div>
-          </td>
-          <td class="text-center">
-            <span class="booking-num"><i class="fas fa-suitcase-rolling"></i> {{cust.totalBookings}}</span>
-          </td>
-          <td>
-            <i class="fas fa-calendar-alt"></i> {{cust.lastVisit | date:'dd/MM/yyyy'}}
-          </td>
-          <td>
-            <div class="btn-group">
-              <button class="btn-i edit" title="Sửa"><i class="fas fa-user-pen"></i></button>
-              <button class="btn-i delete" (click)="deleteCustomer(cust.id)" title="Xóa"><i class="fas fa-user-xmark"></i></button>
-            </div>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    
-    <div *ngIf="filteredCustomers.length === 0" class="no-data">
-      <i class="fas fa-folder-open"></i>
-      <p>Không có khách hàng nào trong danh mục này</p>
+        <select [(ngModel)]="selectedType" class="filter-select">
+          <option value="all">Tất cả khách</option>
+          <option value="vip">Khách VIP</option>
+          <option value="loyal">Thân thiết</option>
+          <option value="new">Khách mới</option>
+        </select>
+      </div>
+    </div>
+
+    @if (errorMessage) {
+      <div class="form-message error">
+        {{ errorMessage }}
+      </div>
+    }
+
+    <div class="table-scroll">
+      <table class="modernTable">
+        <thead>
+          <tr>
+            <th>Mã KH</th>
+            <th>Khách hàng</th>
+            <th>CCCD</th>
+            <th>Liên hệ</th>
+            <th>Phân loại</th>
+            <th>Thao tác</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @if (loading) {
+            <tr>
+              <td colspan="6" class="empty-text">Đang tải dữ liệu từ API...</td>
+            </tr>
+          } @else {
+            @for (cust of filteredCustomers; track cust.CustomerID) {
+              <tr>
+                <td>#{{ cust.CustomerID }}</td>
+
+                <td>
+                  <div class="customer-profile">
+                    <i class="fa-solid fa-circle-user avatar-icon"></i>
+                    <div>
+                      <strong>{{ cust.FullName }}</strong>
+                      <span>{{ cust.Gender || 'Chưa có giới tính' }}</span>
+                    </div>
+                  </div>
+                </td>
+
+                <td>{{ cust.IdentityCard }}</td>
+
+                <td>
+                  <div class="contact-box">
+                    <span>
+                      <i class="fa-solid fa-phone"></i>
+                      {{ cust.PhoneNumber || 'Chưa có SĐT' }}
+                    </span>
+                    <span>
+                      <i class="fa-solid fa-envelope"></i>
+                      {{ cust.Email || 'Chưa có email' }}
+                    </span>
+                  </div>
+                </td>
+
+                <td>
+                  <span class="badge" [ngClass]="cust.Segment || 'new'">
+                    @if (cust.Segment === 'vip') {
+                      <i class="fa-solid fa-crown"></i>
+                    } @else if (cust.Segment === 'loyal') {
+                      <i class="fa-solid fa-star"></i>
+                    } @else {
+                      <i class="fa-solid fa-seedling"></i>
+                    }
+
+                    {{ getCustomerTypeLabel(cust.Segment) }}
+                  </span>
+                </td>
+
+                <td>
+                  <div class="action-buttons">
+                    <button class="icon-btn detail" title="Xem chi tiết" (click)="openDetail(cust)">
+                      <i class="fa-solid fa-eye"></i>
+                    </button>
+
+                    <button class="icon-btn edit" title="Sửa khách hàng" (click)="openEdit(cust)">
+                      <i class="fa-solid fa-pen-to-square"></i>
+                    </button>
+
+                    <button class="icon-btn delete" title="Xóa khách hàng" (click)="openDelete(cust)">
+                      <i class="fa-solid fa-trash"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="empty-text">Không có khách hàng phù hợp.</td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
     </div>
   </div>
 </div>
+
+@if (modalType) {
+  <div class="modal-backdrop">
+    <div class="modal-box">
+
+      @if (modalType === 'detail') {
+        <h3><i class="fa-solid fa-id-card"></i> Chi tiết khách hàng</h3>
+
+        <div class="detail-grid">
+          <p><b>Mã khách:</b> #{{ selectedCustomer?.CustomerID }}</p>
+          <p><b>Họ tên:</b> {{ selectedCustomer?.FullName }}</p>
+          <p><b>CCCD:</b> {{ selectedCustomer?.IdentityCard }}</p>
+          <p><b>SĐT:</b> {{ selectedCustomer?.PhoneNumber || 'Chưa có' }}</p>
+          <p><b>Email:</b> {{ selectedCustomer?.Email || 'Chưa có' }}</p>
+          <p><b>Giới tính:</b> {{ selectedCustomer?.Gender || 'Chưa có' }}</p>
+          <p><b>Ngày sinh:</b> {{ formatDate(selectedCustomer?.BirthDate) }}</p>
+          <p><b>Quốc tịch:</b> {{ selectedCustomer?.Nationality || 'Chưa có' }}</p>
+          <p><b>Địa chỉ:</b> {{ selectedCustomer?.Address || 'Chưa có' }}</p>
+          <p><b>Số lần ở:</b> {{ selectedCustomer?.VisitCount || 0 }}</p>
+          <p><b>Tổng chi tiêu:</b> {{ formatMoney(selectedCustomer?.TotalSpent) }}</p>
+          <p><b>Phân loại:</b> {{ getCustomerTypeLabel(selectedCustomer?.Segment) }}</p>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btnCancel" (click)="closeModal()">Đóng</button>
+        </div>
+      }
+
+      @if (modalType === 'add' || modalType === 'edit') {
+        <h3>
+          <i class="fa-solid fa-user-pen"></i>
+          {{ modalType === 'add' ? 'Thêm khách hàng' : 'Cập nhật khách hàng' }}
+        </h3>
+
+        <div class="form-grid">
+          <label>Họ tên <input type="text" [(ngModel)]="customerForm.FullName"></label>
+          <label>CCCD <input type="text" [(ngModel)]="customerForm.IdentityCard"></label>
+          <label>SĐT <input type="text" [(ngModel)]="customerForm.PhoneNumber"></label>
+          <label>Email <input type="text" [(ngModel)]="customerForm.Email"></label>
+
+          <label>
+            Giới tính
+            <select [(ngModel)]="customerForm.Gender">
+              <option value="">-- Chọn --</option>
+              <option value="Nam">Nam</option>
+              <option value="Nữ">Nữ</option>
+            </select>
+          </label>
+
+          <label>Ngày sinh <input type="date" [(ngModel)]="customerForm.BirthDate"></label>
+          <label>Quốc tịch <input type="text" [(ngModel)]="customerForm.Nationality"></label>
+          <label>Địa chỉ <input type="text" [(ngModel)]="customerForm.Address"></label>
+        </div>
+
+        @if (formMessage) {
+          <div class="form-message">{{ formMessage }}</div>
+        }
+
+        <div class="modal-actions">
+          <button class="btnCancel" (click)="closeModal()">Hủy</button>
+
+          @if (modalType === 'add') {
+            <button class="btnAdd" (click)="submitAdd()">Thêm</button>
+          }
+
+          @if (modalType === 'edit') {
+            <button class="btnAdd" (click)="submitEdit()">Lưu</button>
+          }
+        </div>
+      }
+
+      @if (modalType === 'delete') {
+        <h3><i class="fa-solid fa-triangle-exclamation"></i> Xác nhận xóa khách hàng</h3>
+
+        <p>
+          Bạn có chắc muốn xóa khách hàng
+          <strong>{{ selectedCustomer?.FullName }}</strong>
+          không?
+        </p>
+
+        @if (formMessage) {
+          <div class="form-message">{{ formMessage }}</div>
+        }
+
+        <div class="modal-actions">
+          <button class="btnCancel" (click)="closeModal()">Hủy</button>
+          <button class="btnConfirmDelete" (click)="confirmDelete()">Xóa khách hàng</button>
+        </div>
+      }
+
+    </div>
+  </div>
+}

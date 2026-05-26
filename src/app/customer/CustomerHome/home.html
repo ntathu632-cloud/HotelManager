@@ -1,0 +1,300 @@
+<div class="home-page">
+
+  <!-- ── HERO ── -->
+  <section class="hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-meta">
+        <span class="hero-date"><i class="fa-regular fa-calendar"></i> {{todayDate}}</span>
+        <span class="hero-dot">·</span>
+        <span class="hero-greeting">{{greeting}}</span>
+      </div>
+      <h1 class="hero-name">{{info?.FullName || '...'}}</h1>
+      <p class="hero-tagline">Chào mừng bạn trở lại với <em>Cinnamon Hotel</em></p>
+      <div class="hero-badge" *ngIf="info">
+        <i class="fa-solid" [ngClass]="getSegmentIcon(info.Segment)"></i>
+        <span>{{getSegmentLabel(info.Segment)}}</span>
+      </div>
+    </div>
+    <div class="hero-scroll-hint">
+      <i class="fa-solid fa-chevron-down"></i>
+    </div>
+  </section>
+
+  <!-- ── LOADING ── -->
+  <div class="loading-shimmer" *ngIf="loading">
+    <div class="shimmer-card"></div>
+    <div class="shimmer-card"></div>
+    <div class="shimmer-card"></div>
+  </div>
+
+  <!-- ── STATS ── -->
+  <section class="stats-section" *ngIf="!loading && info">
+    <div class="stat-card sc-indigo">
+      <div class="sc-icon-wrap">
+        <i class="fa-solid fa-calendar-check"></i>
+      </div>
+      <div class="sc-body">
+        <span class="sc-number">{{info.VisitCount}}</span>
+        <span class="sc-label">Lần đặt phòng</span>
+      </div>
+      <div class="sc-bg-icon"><i class="fa-solid fa-calendar-check"></i></div>
+    </div>
+
+    <div class="stat-card sc-teal">
+      <div class="sc-icon-wrap">
+        <i class="fa-solid fa-coins"></i>
+      </div>
+      <div class="sc-body">
+        <span class="sc-number">{{formatMoney(info.TotalSpent)}}</span>
+        <span class="sc-label">Tổng chi tiêu</span>
+      </div>
+      <div class="sc-bg-icon"><i class="fa-solid fa-coins"></i></div>
+    </div>
+
+    <div class="stat-card sc-gold">
+      <div class="sc-icon-wrap">
+        <i class="fa-solid" [ngClass]="getSegmentIcon(info.Segment)"></i>
+      </div>
+      <div class="sc-body">
+        <span class="sc-number">{{getSegmentLabel(info.Segment)}}</span>
+        <span class="sc-label">Hạng thành viên</span>
+      </div>
+      <div class="sc-bg-icon"><i class="fa-solid fa-crown"></i></div>
+    </div>
+  </section>
+
+  <!-- ── BOOKING HIỆN TẠI / SẮP TỚI ── -->
+  <section class="content-section" *ngIf="activeBookings.length > 0">
+    <div class="section-head">
+      <div>
+        <h2 class="sec-title">Đặt phòng hiện tại</h2>
+        <p class="sec-sub">Các phòng bạn đang ở hoặc đã đặt sắp tới</p>
+      </div>
+    </div>
+    <div class="booking-list">
+      <div class="booking-item" *ngFor="let b of activeBookings">
+        <div class="bi-left">
+          <div class="bi-room">Phòng {{b.RoomNumber}}</div>
+          <span class="bi-type">{{b.BookingType}}</span>
+        </div>
+        <div class="bi-mid">
+          <span class="bi-date"><i class="fa-regular fa-calendar"></i> {{formatDate(b.CheckInTime)}}</span>
+          <span class="bi-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+          <span class="bi-date">{{formatDate(b.ActualCheckOutTime) || 'Chưa xác định'}}</span>
+        </div>
+        <div class="bi-right">
+          <span class="bi-status" [ngClass]="getStatusClass(b.StatusRoom)">{{getStatusLabel(b.StatusRoom)}}</span>
+          <span class="bi-price">{{formatMoney(b.TotalRoomPrice)}}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── TIỆN ÍCH NỔI BẬT ── -->
+  <section class="content-section">
+    <div class="section-head">
+      <div>
+        <h2 class="sec-title">Tiện ích &amp; Dịch vụ</h2>
+        <p class="sec-sub">Tất cả những gì bạn cần cho một kỳ nghỉ hoàn hảo</p>
+      </div>
+    </div>
+    <div class="amenities-grid">
+      <div class="amenity-card">
+        <div class="am-icon-wrap am-blue"><i class="fa-solid fa-water-ladder"></i></div>
+        <div class="am-body">
+          <h4>Hồ bơi vô cực</h4>
+          <p>Tầng thượng view toàn thành phố, mở cửa 6:00–22:00</p>
+        </div>
+      </div>
+      <div class="amenity-card">
+        <div class="am-icon-wrap am-brown"><i class="fa-solid fa-utensils"></i></div>
+        <div class="am-body">
+          <h4>Nhà hàng &amp; Bar</h4>
+          <p>Ẩm thực Á-Âu tinh tế, cocktail thủ công đặc trưng</p>
+        </div>
+      </div>
+      <div class="amenity-card">
+        <div class="am-icon-wrap am-rose"><i class="fa-solid fa-spa"></i></div>
+        <div class="am-body">
+          <h4>Spa &amp; Wellness</h4>
+          <p>Liệu trình thư giãn từ các chuyên gia trị liệu hàng đầu</p>
+        </div>
+      </div>
+      <div class="amenity-card">
+        <div class="am-icon-wrap am-green"><i class="fa-solid fa-dumbbell"></i></div>
+        <div class="am-body">
+          <h4>Phòng Gym</h4>
+          <p>Trang thiết bị hiện đại, PT hỗ trợ theo yêu cầu</p>
+        </div>
+      </div>
+      <div class="amenity-card">
+        <div class="am-icon-wrap am-indigo"><i class="fa-solid fa-wifi"></i></div>
+        <div class="am-body">
+          <h4>WiFi cao tốc</h4>
+          <p>Kết nối tốc độ 1Gbps miễn phí toàn khách sạn</p>
+        </div>
+      </div>
+      <div class="amenity-card">
+        <div class="am-icon-wrap am-gold"><i class="fa-solid fa-car"></i></div>
+        <div class="am-body">
+          <h4>Đưa đón sân bay</h4>
+          <p>Đặt xe riêng, đúng giờ, thoải mái và an toàn</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── QUICK LINKS ── -->
+  <section class="content-section">
+    <div class="section-head">
+      <div>
+        <h2 class="sec-title">Dịch vụ của bạn</h2>
+        <p class="sec-sub">Quản lý tài khoản và đặt phòng một cách dễ dàng</p>
+      </div>
+    </div>
+
+    <div class="quick-grid">
+      <a routerLink="/customer-portal/lich-su" class="quick-card">
+        <div class="qc-icon-wrap qc-brown">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+        </div>
+        <div class="qc-body">
+          <h4>Lịch sử đặt phòng</h4>
+          <p>Xem lại toàn bộ các lần bạn đã ở tại Cinnamon Hotel</p>
+        </div>
+        <div class="qc-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+      </a>
+
+      <a routerLink="/customer-portal/thong-tin" class="quick-card">
+        <div class="qc-icon-wrap qc-blue">
+          <i class="fa-solid fa-id-card"></i>
+        </div>
+        <div class="qc-body">
+          <h4>Thông tin cá nhân</h4>
+          <p>Xem và kiểm tra hồ sơ, thông tin liên hệ của bạn</p>
+        </div>
+        <div class="qc-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+      </a>
+
+      <a routerLink="/customer-portal/uu-dai" class="quick-card">
+        <div class="qc-icon-wrap qc-gold">
+          <i class="fa-solid fa-ticket"></i>
+        </div>
+        <div class="qc-body">
+          <h4>Ưu đãi của tôi</h4>
+          <p>Voucher và khuyến mãi được cá nhân hóa riêng cho bạn</p>
+        </div>
+        <div class="qc-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+      </a>
+
+      <a routerLink="/customer-portal/hang-thanh-vien" class="quick-card">
+        <div class="qc-icon-wrap qc-green">
+          <i class="fa-solid fa-medal"></i>
+        </div>
+        <div class="qc-body">
+          <h4>Hạng thành viên</h4>
+          <p>Theo dõi hạng hiện tại và lộ trình thăng hạng của bạn</p>
+        </div>
+        <div class="qc-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+      </a>
+    </div>
+  </section>
+
+  <!-- ── TẠI SAO CHỌN CINNAMON ── -->
+  <section class="content-section why-section">
+    <div class="section-head">
+      <div>
+        <h2 class="sec-title">Tại sao chọn Cinnamon?</h2>
+        <p class="sec-sub">Những điều làm nên sự khác biệt của chúng tôi</p>
+      </div>
+    </div>
+    <div class="why-grid">
+      <div class="why-card">
+        <div class="why-num">01</div>
+        <div class="why-icon"><i class="fa-solid fa-location-dot"></i></div>
+        <h4>Vị trí đắc địa</h4>
+        <p>Tọa lạc ngay trung tâm thành phố, cách các điểm tham quan nổi tiếng chỉ vài phút đi bộ.</p>
+      </div>
+      <div class="why-card">
+        <div class="why-num">02</div>
+        <div class="why-icon"><i class="fa-solid fa-star"></i></div>
+        <h4>Dịch vụ cá nhân hóa</h4>
+        <p>Mỗi khách hàng là một câu chuyện riêng — chúng tôi lắng nghe và chiều chuộng từng nhu cầu của bạn.</p>
+      </div>
+      <div class="why-card">
+        <div class="why-num">03</div>
+        <div class="why-icon"><i class="fa-solid fa-shield-halved"></i></div>
+        <h4>An toàn &amp; Tin cậy</h4>
+        <p>Hệ thống bảo mật 24/7, chứng nhận tiêu chuẩn 5 sao quốc tế và đội ngũ chuyên nghiệp tận tâm.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── ĐÁNH GIÁ KHÁCH HÀNG ── -->
+  <section class="content-section">
+    <div class="section-head">
+      <div>
+        <h2 class="sec-title">Khách hàng nói gì về chúng tôi</h2>
+        <p class="sec-sub">Những trải nghiệm thật từ những vị khách thật</p>
+      </div>
+    </div>
+    <div class="reviews-grid">
+      <div class="review-card">
+        <div class="rv-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+        <p class="rv-text">"Phòng rộng rãi, view tuyệt đẹp. Nhân viên lễ tân nhiệt tình và chuyên nghiệp. Sẽ quay lại lần sau chắc chắn!"</p>
+        <div class="rv-author">
+          <div class="rv-avatar">N</div>
+          <div>
+            <span class="rv-name">Nguyễn Minh Tuấn</span>
+            <span class="rv-date">Tháng 4, 2025</span>
+          </div>
+        </div>
+      </div>
+      <div class="review-card">
+        <div class="rv-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+        <p class="rv-text">"Spa tuyệt vời, hồ bơi sạch sẽ và yên tĩnh. Bữa sáng phong phú, chất lượng vượt kỳ vọng. Đáng từng đồng!"</p>
+        <div class="rv-author">
+          <div class="rv-avatar rv-av-rose">L</div>
+          <div>
+            <span class="rv-name">Lê Thị Hương</span>
+            <span class="rv-date">Tháng 3, 2025</span>
+          </div>
+        </div>
+      </div>
+      <div class="review-card">
+        <div class="rv-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-regular fa-star"></i></div>
+        <p class="rv-text">"Check-in nhanh, phòng sạch và thơm. Dịch vụ đưa đón sân bay đúng giờ. Cinnamon là lựa chọn hàng đầu mỗi khi tôi đến Sài Gòn."</p>
+        <div class="rv-author">
+          <div class="rv-avatar rv-av-green">T</div>
+          <div>
+            <span class="rv-name">Trần Quốc Bảo</span>
+            <span class="rv-date">Tháng 2, 2025</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PROMO BANNER ── -->
+  <section class="content-section promo-wrap">
+    <div class="promo-banner">
+      <div class="promo-text">
+        <span class="promo-tag"><i class="fa-solid fa-sparkles"></i> Ưu đãi đặc biệt</span>
+        <h3 class="promo-title">Kỳ nghỉ hoàn hảo<br>đang chờ đón bạn</h3>
+        <p class="promo-desc">Hạng thành viên của bạn mang đến những đặc quyền độc đáo và ưu đãi được thiết kế riêng. Hãy để chúng tôi chăm sóc bạn.</p>
+        <a routerLink="/customer-portal/uu-dai" class="btn-promo">
+          Khám phá ưu đãi <i class="fa-solid fa-arrow-right"></i>
+        </a>
+      </div>
+      <div class="promo-visual">
+        <div class="promo-img"></div>
+        <div class="promo-float-card">
+          <i class="fa-solid fa-medal"></i>
+          <span>Thành viên ưu tú</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>

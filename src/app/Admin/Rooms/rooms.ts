@@ -53,8 +53,8 @@ roomTypeForm: RoomTypeInputModel = {
   private http = inject(HttpClient);
   private cdr = inject(ChangeDetectorRef);
 
-  private readonly roomApi = 'http://localhost:8080/api/Room';
-private readonly roomTypeApi = 'http://localhost:8080/api/RoomType';
+  private readonly roomApi = 'http://ntathu.runasp.net/api/Room';
+private readonly roomTypeApi = 'http://ntathu.runasp.net/api/RoomType';
 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {

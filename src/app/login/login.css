@@ -1,192 +1,283 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Montserrat:wght@300;400;500;600&display=swap');
+:host { display: block; height: 100vh; overflow: hidden; font-family: 'Montserrat', sans-serif; }
 
-:host {
-  display: block;
-  height: 100vh;
-  overflow: hidden;
-  font-family: 'Montserrat', sans-serif;
+/* ── Fixed home button (top-left, always visible) ── */
+.btn-home-fixed {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  z-index: 999;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(93, 74, 65, 0.18);
+  border-radius: 999px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  color: #5D4A41;
+  font-size: 0.83rem;
+  font-weight: 600;
+  text-decoration: none;
+  backdrop-filter: blur(8px);
+  transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
-.BaoQuanhTrang {
+.btn-home-fixed:hover {
+  background: #fff;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.16);
+  transform: translateY(-1px);
+  color: #4A3B34;
+}
+
+/* ── Layout ── */
+.login-wrap {
   display: flex;
   height: 100vh;
   width: 100vw;
   overflow: hidden;
-  background-color: #ffffff;
 }
 
-
-.PhanHinhAnh {
+/* ── Left visual panel ── */
+.login-visual {
   flex: 1.2;
   height: 100vh;
+  position: relative;
+  background-image: linear-gradient(rgba(40, 28, 22, 0.52), rgba(40, 28, 22, 0.52)),
+                    url('/assets/images/login-bg.jpg');
   background-size: cover;
   background-position: center;
-  position: relative;
-  background-image: linear-gradient(rgba(93, 74, 65, 0.25), rgba(93, 74, 65, 0.25)), 
-                    url('https://i.pinimg.com/1200x/81/24/86/812486d729077f6f7c565e9c50528402.jpg'); 
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.KhungThuongHieu {
+.lv-brand {
   text-align: center;
-  color: #FFFFFF;
-  padding: 40px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  backdrop-filter: blur(4px);
-  background: rgba(93, 74, 65, 0.1);
-  animation: HienDan 1.2s ease-out;
+  color: #fff;
+  padding: 48px 56px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(6px);
+  background: rgba(40, 28, 22, 0.12);
+  animation: fadeUp 1.2s ease-out;
 }
 
-.TenThuongHieu {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 52px;
+.lv-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 3rem;
   font-style: italic;
-  font-weight: 400;
-  margin: 0;
-  letter-spacing: 2px;
+  font-weight: 700;
+  margin: 20px 0 14px;
+  letter-spacing: 1px;
+  line-height: 1.15;
+  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
 }
 
-.DuongKeNgang {
-  width: 50px;
-  height: 1px;
-  background-color: #DBCFBC;
-  margin: 20px auto;
-}
-
-.KhauHieu {
-  font-size: 14px;
+.lv-tagline {
+  display: inline-block;
+  font-size: 0.66rem;
   text-transform: uppercase;
-  letter-spacing: 5px;
-  font-weight: 300;
+  letter-spacing: 3px;
+  font-weight: 600;
+  margin: 0;
+  color: #D8BFAA;
+  background: rgba(216, 191, 170, 0.12);
+  border: 1px solid rgba(216, 191, 170, 0.3);
+  padding: 5px 16px;
+  border-radius: 999px;
 }
 
+.lv-line {
+  width: 48px;
+  height: 1px;
+  background: rgba(219, 207, 188, 0.8);
+  margin: 0 auto;
+}
 
-.PhanNhapLieu {
+/* ── Right form panel ── */
+.login-panel {
   flex: 1;
   height: 100vh;
-  background-color: #ffffff;
+  background: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-left: 1px solid #DBCFBC; 
+  border-left: 1px solid #DBCFBC;
+  overflow-y: auto;
 }
 
-.TheDangNhap {
+.lp-card {
   width: 100%;
-  max-width: 400px; 
+  max-width: 400px;
   padding: 40px;
-  display: flex;
-  flex-direction: column;
-  margin-top: -10vh; 
+  margin-top: -6vh;
 }
 
-.DauTrangNhap {
-  text-align: center;
-  margin-bottom: 30px;
-}
+.lp-header { text-align: center; margin-bottom: 32px; }
 
-.TieuDe {
+.lp-title {
   font-family: 'Cormorant Garamond', serif;
-  font-size: 42px;
+  font-size: 40px;
   color: #5D4A41;
   font-weight: 500;
-  margin-bottom: 15px;
+  margin: 0 0 8px;
 }
 
-.TieuDePhu {
-  font-size: 13px;
-  color: #A6978A;
-  margin: 0;
+.lp-sub { font-size: 13px; color: #A6978A; margin: 0; }
+
+/* Home button */
+.lp-home-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: #8C7B70;
+  text-decoration: none;
+  margin-bottom: 24px;
+  transition: color 0.2s;
 }
 
-.NhomNhapLieu {
+.lp-home-btn:hover { color: #5D4A41; }
+
+/* ── Fields ── */
+.lp-field {
   display: flex;
   flex-direction: column;
   margin-bottom: 20px;
 }
 
-label {
+.lp-field label {
   font-size: 11px;
   color: #8C7B70;
   text-transform: uppercase;
   letter-spacing: 1.5px;
   font-weight: 600;
   margin-bottom: 8px;
-  margin-left: 4px;
+  margin-left: 2px;
 }
 
-input {
-  background: white !important;
-  border: 1px solid #DBCFBC !important;
-  border-radius: 12px;
-  padding: 16px 20px;
+.lp-field input {
+  background: #fff;
+  border: 1px solid #DBCFBC;
+  border-radius: 10px;
+  padding: 14px 18px;
   font-size: 15px;
   color: #5D4A41;
   font-family: 'Montserrat', sans-serif;
-  transition: all 0.3s ease;
+  transition: border-color 0.25s, box-shadow 0.25s;
+  width: 100%;
+  box-sizing: border-box;
 }
 
-input:focus {
+.lp-field input:focus {
   outline: none;
-  border-color: #5D4A41 !important;
-  background-color: #FFFFFF !important;
-  box-shadow: 0 0 0 4px rgba(93, 74, 65, 0.04);
+  border-color: #5D4A41;
+  box-shadow: 0 0 0 4px rgba(93, 74, 65, 0.06);
 }
 
-input:-webkit-autofill {
-  -webkit-box-shadow: 0 0 0 1000px white inset !important;
+.lp-field input:focus::placeholder { color: transparent; transition: color 0.15s; }
+
+.lp-field input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #fff inset !important;
   -webkit-text-fill-color: #5D4A41 !important;
 }
 
-.NutDangNhap {
-  width: 100%;
-  padding: 18px;
-  margin-top: 15px;
-  background-color: #5D4A41;
-  color: #F5F2ED;
+/* Password show/hide */
+.pw-wrap { position: relative; }
+
+.pw-wrap input { padding-right: 48px; }
+
+.pw-toggle {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
   border: none;
-  border-radius: 12px;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 1.2px;
   cursor: pointer;
-  transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+  color: #A6978A;
+  padding: 0;
+  font-size: 15px;
+  transition: color 0.2s;
 }
 
-.NutDangNhap:hover {
-  background-color: #4A3B34;
+.pw-toggle:hover { color: #5D4A41; }
+
+/* Error */
+.lp-error {
+  background: #fff5f5;
+  border: 1px solid #f5c6c6;
+  border-radius: 8px;
+  color: #c0392b;
+  font-size: 13px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Button */
+.lp-btn {
+  width: 100%;
+  padding: 16px;
+  margin-top: 8px;
+  background: #5D4A41;
+  color: #F5F2ED;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: background 0.3s, transform 0.25s, box-shadow 0.25s;
+}
+
+.lp-btn:hover:not(:disabled) {
+  background: #4A3B34;
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(93, 74, 65, 0.2);
 }
 
-.ChanTrangDangNhap {
-  margin-top: 30px;
+.lp-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+
+.lp-spinner { display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+/* Footer */
+.lp-footer {
+  margin-top: 28px;
   text-align: center;
   font-size: 14px;
   color: #8C7B70;
 }
 
-.LienKetDangKy {
+.lp-link {
   color: #5D4A41;
   font-weight: 600;
   text-decoration: none;
   margin-left: 6px;
-  transition: color 0.3s;
+  transition: color 0.25s;
 }
 
-.LienKetDangKy:hover {
-  color: #8C7B70;
-  text-decoration: underline;
+.lp-link:hover { color: #8C7B70; text-decoration: underline; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes HienDan {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
+/* ── Responsive ── */
 @media (max-width: 900px) {
-  .PhanHinhAnh { display: none; }
-  .PhanNhapLieu { background-color: #F5F2ED; }
+  .login-visual { display: none; }
+  .login-panel { background: #F5F2ED; border-left: none; }
+}
+
+@media (max-width: 600px) {
+  .btn-home-fixed { top: 12px; left: 12px; padding: 8px 14px; font-size: 0.78rem; }
+  .btn-home-fixed span { display: none; }
+}
+
+@media (max-width: 480px) {
+  .lp-card { padding: 32px 24px; margin-top: 0; }
+  .lp-title { font-size: 34px; }
 }

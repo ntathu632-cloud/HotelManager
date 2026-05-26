@@ -3,14 +3,24 @@
     <h2>Cập Nhật Trạng Thái Phòng</h2>
     <p>Thay đổi trạng thái phòng nhanh chóng theo thời gian thực</p>
   </div>
+
+  @if (message) {
+    <div class="alert-message">{{ message }}</div>
+  }
+
+  @if (loading) {
+    <div class="loading">Đang tải danh sách phòng...</div>
+  }
+
   <div class="filter-section">
     <span>Bộ lọc nhanh:</span>
     <button [class.active]="selectedFilter === 'All'" (click)="selectedFilter = 'All'">Tất cả</button>
-    <button [class.active]="selectedFilter === 'Available'" (click)="selectedFilter = 'Available'">Trống</button>
-    <button [class.active]="selectedFilter === 'Occupied'" (click)="selectedFilter = 'Occupied'">Đang ở</button>
-    <button [class.active]="selectedFilter === 'Cleaning'" (click)="selectedFilter = 'Cleaning'">Đang dọn</button>
-    <button [class.active]="selectedFilter === 'Booked'" (click)="selectedFilter = 'Booked'">Đã đặt</button>
+    <button [class.active]="selectedFilter === 'available'" (click)="selectedFilter = 'available'">Trống</button>
+    <button [class.active]="selectedFilter === 'occupied'" (click)="selectedFilter = 'occupied'">Đang ở</button>
+    <button [class.active]="selectedFilter === 'cleaning'" (click)="selectedFilter = 'cleaning'">Đang dọn</button>
+    <button [class.active]="selectedFilter === 'booked'" (click)="selectedFilter = 'booked'">Đã đặt</button>
   </div>
+
   <div class="status-table">
     <table>
       <thead>
@@ -22,18 +32,18 @@
         </tr>
       </thead>
       <tbody>
-        @for (room of filteredRooms; track room.roomNumber)  {
+        @for (room of filteredRooms; track room.RoomID) {
           <tr>
-            <td class="room-no"><strong>{{ room.roomNumber }}</strong></td>
+            <td class="room-no"><strong>{{ room.RoomNumber }}</strong></td>
             <td>
-              <span [class]="'badge ' + room.currentStatus.toLowerCase()">
-                {{ room.currentStatus }}
+              <span [class]="'badge ' + room.RoomStatus">
+                {{ getStatusLabel(room.RoomStatus) }}
               </span>
             </td>
             <td>
               <select [(ngModel)]="room.newStatus" class="status-select">
                 @for (st of statuses; track st) {
-                  <option [value]="st">{{ st }}</option>
+                  <option [value]="st">{{ getStatusLabel(st) }}</option>
                 }
               </select>
             </td>
